@@ -12,4 +12,8 @@
     <PackageReference Include="NSwag.AspNetCore" Version="14.6.3" />
   </ItemGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\Backend.Db\Backend.Db.csproj" />
+  </ItemGroup>
+
 </Project>
