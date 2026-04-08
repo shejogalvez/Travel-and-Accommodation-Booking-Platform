@@ -45,7 +45,12 @@ builder.Services.AddValidatorsFromAssembly(typeof(Program).Assembly, includeInte
 builder.Services.AddAuthorizationBuilder()
     .AddPolicy("IsAdminUser", x => x.RequireRole("Admin"));
 
+builder.Services.AddTransient<SeedInitialUserService>();
+builder.Services.Configure<InitialUserOptions>(builder.Configuration.GetSection("RootAdminData"));
+
 var app = builder.Build();
+
+app.SeedInitialUsers();
 
 app.UseAuthentication();
 app.UseAuthorization();

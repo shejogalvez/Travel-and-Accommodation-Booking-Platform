@@ -1,6 +1,7 @@
 
 
 using Backend.Db.Models;
+using Backend.Db.Models.Auth;
 using Backend.Db.Repository;
 using Backend.Dto;
 using Microsoft.AspNetCore.Identity;
@@ -9,12 +10,12 @@ namespace Backend.Auth;
 
 public class UserService(UserRepository repository)
 {
-    public async Task<User> RegisterUser(RegisterDto user)
+    public async Task<User> RegisterUser(RegisterDto user, Roles roles = Roles.User)
     {
         PasswordHasher<RegisterDto> passwordHasher = new ();
         string hashedPassword = passwordHasher.HashPassword(user, user.Password);
 
-        return await repository.AddUser(user.Username, user.Email, hashedPassword);
+        return await repository.AddUser(user.Username, user.Email, hashedPassword, roles);
     }
 
     public async Task<User?> VerifyUserCredentials(LoginDto user)
@@ -30,5 +31,5 @@ public class UserService(UserRepository repository)
         }
         return dbUser;
     }
-    
+
 }
