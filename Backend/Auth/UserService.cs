@@ -17,14 +17,18 @@ public class UserService(UserRepository repository)
         return await repository.AddUser(user.Username, user.Email, hashedPassword);
     }
 
-    public async Task<bool> VerifyUserCredentials(LoginDto user)
+    public async Task<User?> VerifyUserCredentials(LoginDto user)
     {
         User? dbUser = await repository.GetByUsername(user.Username);
-        if (dbUser is null) return false;
+        if (dbUser is null) return null;
 
         PasswordHasher<User> passwordHasher = new ();
         var result = passwordHasher.VerifyHashedPassword(dbUser, dbUser.HashedPassword, user.Password);
-
-        return result == PasswordVerificationResult.Success;
+        if (result != PasswordVerificationResult.Success)
+        {
+            return null;
+        }
+        return dbUser;
     }
+    
 }

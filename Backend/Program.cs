@@ -57,10 +57,10 @@ app.UseHttpsRedirection();
 
 app.MapPost("/login", async ([FromServices] JwtTokenGenerator jwtTokenGenerator, [FromServices] UserService userService, LoginDto user) =>
 {
-    // imagine that I created a user schema in DB with roles and stuff
-    if (!await userService.VerifyUserCredentials(user))
+    var dbUser = await userService.VerifyUserCredentials(user);
+    if (dbUser is null)
         return Results.Unauthorized();
-    var token = jwtTokenGenerator.GenerateToken(user);
+    var token = jwtTokenGenerator.GenerateToken(dbUser);
     return Results.Ok(new JwtTokenResponse() { AccessToken = token });
 });
 
