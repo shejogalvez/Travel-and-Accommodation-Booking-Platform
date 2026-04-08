@@ -1,17 +1,25 @@
 using System.Text;
+using Backend.Db.Models;
+using Backend.Db.Repository;
+using Backend.Dto;
+using Backend.Auth;
+using FluentValidation;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
+builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddOpenApiDocument();
 
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
 .AddJwtBearer(options =>
 {
-    options.TokenValidationParameters = new()
+    options.TokenValidationParameters = new TokenValidationParameters()
     {
         IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes("Jwt:Secret")),
         ValidIssuer = builder.Configuration["Jwt:Issuer"],
@@ -19,6 +27,20 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     };
 
 });
+
+string ConnectionString = builder.Configuration.GetConnectionString("TravelAndBookingDbContextConnection") ?? throw new InvalidOperationException("Connection string 'TravelAndBookingDbContextConnection' not found.");
+builder.Services.AddDbContext<TravelAndBookingDbContext>(options =>
+{
+    options.UseSqlServer(ConnectionString);
+});
+
+builder.Services.AddScoped<UserRepository>();
+builder.Services.AddScoped<UserService>();
+builder.Services.AddScoped<JwtTokenGenerator>();
+
+builder.Services.AddValidation();
+builder.Services.AddValidatorsFromAssembly(typeof(Program).Assembly, includeInternalTypes: true);
+
 
 var app = builder.Build();
 
@@ -33,28 +55,27 @@ if (app.Environment.IsDevelopment())
 app.UseHttpsRedirection();
 
 
-var summaries = new[]
+app.MapPost("/login", async ([FromServices] JwtTokenGenerator jwtTokenGenerator, [FromServices] UserService userService, LoginDto user) =>
 {
-    "Freezing", "Bracing", "Chilly", "Cool", "Mild", "Warm", "Balmy", "Hot", "Sweltering", "Scorching"
-};
+    // imagine that I created a user schema in DB with roles and stuff
+    if (!await userService.VerifyUserCredentials(user))
+        return Results.Unauthorized();
+    var token = jwtTokenGenerator.GenerateToken(user);
+    return Results.Ok(new JwtTokenResponse() { AccessToken = token });
+});
 
-app.MapGet("/weatherforecast", () =>
+app.MapPost("/register", async ([FromServices] UserService userService, RegisterDto user, IValidator<RegisterDto> validator) =>
 {
-    var forecast = Enumerable.Range(1, 5).Select(index =>
-        new WeatherForecast
-        (
-            DateOnly.FromDateTime(DateTime.Now.AddDays(index)),
-            Random.Shared.Next(-20, 55),
-            summaries[Random.Shared.Next(summaries.Length)]
-        ))
-        .ToArray();
-    return forecast;
-})
-.WithName("GetWeatherForecast");
+    var validationResult = validator.Validate(user);
+    if (!validationResult.IsValid)
+    {
+        return Results.Problem(new HttpValidationProblemDetails(validationResult.ToDictionary()));
+    }
+    var userCreated = await userService.RegisterUser(user);
+    // TODO: create dto for user in db
+    userCreated.HashedPassword = "";
+    // TODO: create endpoint for users
+    return Results.Created($"users/{userCreated.UserId}", userCreated);
+});
 
 app.Run();
-
-record WeatherForecast(DateOnly Date, int TemperatureC, string? Summary)
-{
-    public int TemperatureF => 32 + (int)(TemperatureC / 0.5556);
-}
