@@ -8,6 +8,7 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
+using Microsoft.AspNetCore.Authorization;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -21,7 +22,7 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
 {
     options.TokenValidationParameters = new TokenValidationParameters()
     {
-        IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes("Jwt:Secret")),
+        IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(builder.Configuration["Jwt:Secret"]!)),
         ValidIssuer = builder.Configuration["Jwt:Issuer"],
         ValidAudience = builder.Configuration["Jwt:Audience"],
     };
@@ -41,10 +42,13 @@ builder.Services.AddScoped<JwtTokenGenerator>();
 builder.Services.AddValidation();
 builder.Services.AddValidatorsFromAssembly(typeof(Program).Assembly, includeInternalTypes: true);
 
+builder.Services.AddAuthorizationBuilder()
+    .AddPolicy("IsAdminUser", x => x.RequireRole("Admin"));
 
 var app = builder.Build();
 
 app.UseAuthentication();
+app.UseAuthorization();
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
@@ -76,6 +80,16 @@ app.MapPost("/register", async ([FromServices] UserService userService, Register
     userCreated.HashedPassword = "";
     // TODO: create endpoint for users
     return Results.Created($"users/{userCreated.UserId}", userCreated);
+});
+
+app.MapGet("/test-auth", [Authorize] async () =>
+{
+    return "Is authenticated";
+});
+
+app.MapGet("/test-admin", [Authorize(Policy = "IsAdminUser")] async () =>
+{
+    return "Is admin";
 });
 
 app.Run();
