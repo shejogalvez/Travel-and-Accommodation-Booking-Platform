@@ -10,4 +10,6 @@ public class User
     public string Email { get; set; } = null!;
     
     public string HashedPassword { get; set; } = null!;
+
+    public Roles Roles { get; set; } = Roles.User;
 }

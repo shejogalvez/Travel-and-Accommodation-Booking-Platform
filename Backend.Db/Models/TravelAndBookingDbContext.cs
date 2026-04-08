@@ -15,5 +15,8 @@ public class TravelAndBookingDbContext : DbContext
         base.OnModelCreating(builder);
         builder.Entity<User>()
             .HasKey(user => user.UserId);
+        builder.Entity<User>()
+            .HasIndex(nameof(User.Username), nameof(User.Email))
+            .IsUnique();
     }
 }
