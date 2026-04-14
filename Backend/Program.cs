@@ -9,6 +9,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.AspNetCore.Authorization;
+using Backend.Endpoints;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -36,8 +37,8 @@ builder.Services.AddDbContext<TravelAndBookingDbContext>(options =>
 });
 
 builder.Services.AddScoped<UserRepository>();
-builder.Services.AddScoped<UserService>();
-builder.Services.AddScoped<JwtTokenGenerator>();
+builder.Services.AddScoped<IUserService, UserService>();
+builder.Services.AddScoped<IJwtTokenGenerator, JwtTokenGenerator>();
 
 builder.Services.AddValidation();
 builder.Services.AddValidatorsFromAssembly(typeof(Program).Assembly, includeInternalTypes: true);
@@ -52,9 +53,6 @@ var app = builder.Build();
 
 app.SeedInitialUsers();
 
-app.UseAuthentication();
-app.UseAuthorization();
-
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
@@ -63,38 +61,9 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 
+app.UseAuthentication();
+app.UseAuthorization();
 
-app.MapPost("/login", async ([FromServices] JwtTokenGenerator jwtTokenGenerator, [FromServices] UserService userService, LoginDto user) =>
-{
-    var dbUser = await userService.VerifyUserCredentials(user);
-    if (dbUser is null)
-        return Results.Unauthorized();
-    var token = jwtTokenGenerator.GenerateToken(dbUser);
-    return Results.Ok(new JwtTokenResponse() { AccessToken = token });
-});
-
-app.MapPost("/register", async ([FromServices] UserService userService, RegisterDto user, IValidator<RegisterDto> validator) =>
-{
-    var validationResult = validator.Validate(user);
-    if (!validationResult.IsValid)
-    {
-        return Results.Problem(new HttpValidationProblemDetails(validationResult.ToDictionary()));
-    }
-    var userCreated = await userService.RegisterUser(user);
-    // TODO: create dto for user in db
-    userCreated.HashedPassword = "";
-    // TODO: create endpoint for users
-    return Results.Created($"users/{userCreated.UserId}", userCreated);
-});
-
-app.MapGet("/test-auth", [Authorize] async () =>
-{
-    return "Is authenticated";
-});
-
-app.MapGet("/test-admin", [Authorize(Policy = "IsAdminUser")] async () =>
-{
-    return "Is admin";
-});
+app.MapGroup("").MapAuthEndpoints(app.Environment.IsDevelopment());
 
 app.Run();

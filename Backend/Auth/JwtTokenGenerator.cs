@@ -8,7 +8,12 @@ using Backend.Db.Models.Auth;
 
 namespace Backend.Auth;
 
-public class JwtTokenGenerator(IConfiguration configuration)
+public interface IJwtTokenGenerator
+{
+    string GenerateToken(User user);
+}
+
+public class JwtTokenGenerator(IConfiguration configuration) : IJwtTokenGenerator
 {
     readonly int JWT_EXPIRE_TIME_MINUTES = int.Parse(configuration["Jwt:ExpireTimeMinutes"]!);
     readonly byte[] JWT_SECRET = Encoding.UTF8.GetBytes(configuration["Jwt:Secret"]!);
@@ -32,7 +37,7 @@ public class JwtTokenGenerator(IConfiguration configuration)
             IssuedAt = DateTime.UtcNow,
             NotBefore = DateTime.UtcNow
         };
-        
+
         var token = handler.CreateJwtSecurityToken(descriptor);
         return handler.WriteToken(token);
     }
