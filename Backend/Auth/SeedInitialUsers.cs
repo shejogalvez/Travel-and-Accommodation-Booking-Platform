@@ -15,8 +15,8 @@ public class InitialUserOptions
 
 public class SeedInitialUserService(
     IOptions<InitialUserOptions> options,
-    UserRepository repository,
-    UserService userService,
+    IUserRepository repository,
+    IUserService userService,
     ILogger<SeedInitialUserService> logger
 )
 {

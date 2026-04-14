@@ -4,28 +4,21 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Backend.Db.Repository;
 
-public class UserRepository(TravelAndBookingDbContext context)
+public interface IUserRepository : IRepository<User>
 {
-    public async Task<User> AddUser(string username, string email, string hashedPassword, Roles roles = Roles.User)
-    {
-        var user = new User()
-        {
-            Username = username,
-            Email = email,
-            HashedPassword = hashedPassword,
-            Roles = roles,
-        };
-        context.Add(user);
-        await context.SaveChangesAsync();
-        return user;
-    }
+    Task<List<User>> GetByRole(Roles roles);
+    Task<User?> GetByUsername(string username);
+}
+
+public class UserRepository(TravelAndBookingDbContext context) : Repository<User>(context), IUserRepository
+{
     public async Task<User?> GetByUsername(string username)
     {
-        return await context.Users.FirstOrDefaultAsync(x => x.Username == username);
+        return await _context.Users.FirstOrDefaultAsync(x => x.Username == username);
     }
 
     public async Task<List<User>> GetByRole(Roles roles)
     {
-        return await context.Users.Where(x => (x.Roles & roles) == roles).ToListAsync();
+        return await _context.Users.Where(x => (x.Roles & roles) == roles).ToListAsync();
     }
 }

@@ -14,14 +14,18 @@ public interface IUserService
     Task<User> RegisterUser(RegisterDto user, Roles roles = Roles.User);
 }
 
-public class UserService(UserRepository repository) : IUserService
+public class UserService(IUserRepository repository, IPasswordHasher<User> passwordHasher) : IUserService
 {
     public async Task<User> RegisterUser(RegisterDto user, Roles roles = Roles.User)
     {
-        PasswordHasher<RegisterDto> passwordHasher = new();
-        string hashedPassword = passwordHasher.HashPassword(user, user.Password);
+        User dbUser = new () { Email=user.Email, Username=user.Username, Roles=roles };
+        string hashedPassword = passwordHasher.HashPassword(dbUser, user.Password);
+        dbUser.HashedPassword = hashedPassword;
 
-        return await repository.AddUser(user.Username, user.Email, hashedPassword, roles);
+        await repository.AddAsync(dbUser);
+        await repository.SaveAsync();
+
+        return dbUser;
     }
 
     public async Task<User?> GetVerifiedUser(LoginDto user)
@@ -29,7 +33,6 @@ public class UserService(UserRepository repository) : IUserService
         User? dbUser = await repository.GetByUsername(user.Username);
         if (dbUser is null) return null;
 
-        PasswordHasher<User> passwordHasher = new();
         var result = passwordHasher.VerifyHashedPassword(dbUser, dbUser.HashedPassword, user.Password);
         if (result != PasswordVerificationResult.Success)
         {
