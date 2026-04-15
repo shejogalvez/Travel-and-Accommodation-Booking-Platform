@@ -39,5 +39,3 @@ public class Repository<T>(TravelAndBookingDbContext context) : IRepository<T> w
         await _context.SaveChangesAsync();
     }
 }
-
-public class UserRepository2(TravelAndBookingDbContext context) : Repository<User>(context);
