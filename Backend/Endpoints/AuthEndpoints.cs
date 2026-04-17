@@ -52,7 +52,7 @@ namespace Backend.Endpoints
             // TODO: create dto for user in db
             userCreated.HashedPassword = "";
             // TODO?: create endpoint for users
-            return TypedResults.Created($"users/{userCreated.UserId}", userCreated);
+            return TypedResults.Created($"users/{userCreated.Id}", userCreated);
         }
 
         [Authorize]
