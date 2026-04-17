@@ -1,10 +1,8 @@
 using Backend.Db.Models.Auth;
 
 namespace Backend.Db.Models;
-public class User 
+public class User : BaseEntity
 {
-    public int UserId { get; set; }
-
     public string Username { get; set; } = null!;
     
     public string Email { get; set; } = null!;
@@ -12,4 +10,7 @@ public class User
     public string HashedPassword { get; set; } = null!;
 
     public Roles Roles { get; set; } = Roles.User;
+
+    public ICollection<Booking> Bookings { get; set; } = null!;
+    public ICollection<Review> Reviews { get; set; } = null!;
 }

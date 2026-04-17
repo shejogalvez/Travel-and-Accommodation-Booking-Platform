@@ -33,7 +33,7 @@ public class JwtTokenGeneratorTest
         // Arrange
         var user = new User()
         {
-            UserId = 1,
+            Id = 1,
             Username = "testuser",
             Email = "test@example.com",
             HashedPassword = "hashedpassword",
@@ -55,7 +55,7 @@ public class JwtTokenGeneratorTest
         var testUsername = "testuser";
         var user = new User()
         {
-            UserId = 1,
+            Id = 1,
             Username = testUsername,
             Email = "test@example.com",
             HashedPassword = "hashedpassword",
@@ -79,7 +79,7 @@ public class JwtTokenGeneratorTest
         // Arrange
         var user = new User()
         {
-            UserId = 1,
+            Id = 1,
             Username = "testuser",
             Email = "test@example.com",
             HashedPassword = "hashedpassword",
@@ -102,7 +102,7 @@ public class JwtTokenGeneratorTest
         // Arrange
         var user = new User()
         {
-            UserId = 1,
+            Id = 1,
             Username = "testuser",
             Email = "test@example.com",
             HashedPassword = "hashedpassword",
@@ -125,7 +125,7 @@ public class JwtTokenGeneratorTest
         // Arrange
         var user = new User()
         {
-            UserId = 1,
+            Id = 1,
             Username = "testuser",
             Email = "test@example.com",
             HashedPassword = "hashedpassword",
@@ -148,7 +148,7 @@ public class JwtTokenGeneratorTest
         // Arrange
         var user = new User()
         {
-            UserId = 1,
+            Id = 1,
             Username = "testuser",
             Email = "test@example.com",
             HashedPassword = "hashedpassword",
@@ -175,7 +175,7 @@ public class JwtTokenGeneratorTest
         // Arrange
         var user = new User()
         {
-            UserId = 1,
+            Id = 1,
             Username = "testuser",
             Email = "test@example.com",
             HashedPassword = "hashedpassword",
@@ -197,7 +197,7 @@ public class JwtTokenGeneratorTest
         // Arrange
         var user = new User()
         {
-            UserId = 1,
+            Id = 1,
             Username = "testuser",
             Email = "test@example.com",
             HashedPassword = "hashedpassword",
@@ -219,7 +219,7 @@ public class JwtTokenGeneratorTest
         // Arrange
         var user1 = new User()
         {
-            UserId = 1,
+            Id = 1,
             Username = "user1",
             Email = "user1@example.com",
             HashedPassword = "hashedpassword1",
@@ -227,7 +227,7 @@ public class JwtTokenGeneratorTest
         };
         var user2 = new User()
         {
-            UserId = 2,
+            Id = 2,
             Username = "user2",
             Email = "user2@example.com",
             HashedPassword = "hashedpassword2",
@@ -255,7 +255,7 @@ public class JwtTokenGeneratorTest
         // Arrange
         var user = new User()
         {
-            UserId = 1,
+            Id = 1,
             Username = "admin",
             Email = "admin@example.com",
             HashedPassword = "hashedpassword",

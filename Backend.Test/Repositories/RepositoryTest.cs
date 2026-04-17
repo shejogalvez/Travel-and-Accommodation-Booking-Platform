@@ -32,7 +32,7 @@ public class RepositoryTest
         await _sut.SaveAsync();
 
         // Assert
-        var retrievedUser = await _sut.GetByIdAsync(user.UserId);
+        var retrievedUser = await _sut.GetByIdAsync(user.Id);
         Assert.NotNull(retrievedUser);
         Assert.Equal(user.Username, retrievedUser.Username);
         Assert.Equal(user.Email, retrievedUser.Email);
@@ -82,11 +82,11 @@ public class RepositoryTest
         await _sut.SaveAsync();
 
         // Act
-        var retrievedUser = await _sut.GetByIdAsync(user.UserId);
+        var retrievedUser = await _sut.GetByIdAsync(user.Id);
 
         // Assert
         Assert.NotNull(retrievedUser);
-        Assert.Equal(user.UserId, retrievedUser.UserId);
+        Assert.Equal(user.Id, retrievedUser.Id);
         Assert.Equal(user.Username, retrievedUser.Username);
     }
 
@@ -114,7 +114,7 @@ public class RepositoryTest
         await _sut.AddAsync(user);
         await _sut.SaveAsync();
 
-        var userId = user.UserId;
+        var userId = user.Id;
         user.Email = "newemail@example.com";
 
         // Act
@@ -141,7 +141,7 @@ public class RepositoryTest
         await _sut.AddAsync(user);
         await _sut.SaveAsync();
 
-        var userId = user.UserId;
+        var userId = user.Id;
 
         // Act
         _sut.Delete(user);
@@ -167,7 +167,7 @@ public class RepositoryTest
 
         // Act
         await _sut.SaveAsync();
-        var userId = user.UserId;
+        var userId = user.Id;
 
         // Create a new repository instance with the same context
         var repository2 = new Repository<User>(_context);
@@ -197,7 +197,7 @@ public class RepositoryTest
         _sut.Update(user1);
         await _sut.SaveAsync();
 
-        var updatedUser = await _sut.GetByIdAsync(user1.UserId);
+        var updatedUser = await _sut.GetByIdAsync(user1.Id);
         Assert.Equal("updated1@example.com", updatedUser!.Email);
 
         _sut.Delete(user2);
@@ -221,8 +221,6 @@ public class RepositoryTest
 
         // Act
         await _sut.AddAsync(user);
-        // Don't call SaveAsync
-        var repository2 = new Repository<User>(_context);
         
         // Create new context to check if data persisted
         var newContext = _mockDbFactory.CreateDbContext();
@@ -255,7 +253,7 @@ public class RepositoryTest
         await _sut.SaveAsync();
 
         // Assert
-        var retrievedUser = await _sut.GetByIdAsync(user.UserId);
+        var retrievedUser = await _sut.GetByIdAsync(user.Id);
         Assert.Equal(originalUsername, retrievedUser!.Username);
         Assert.Equal("newemail@example.com", retrievedUser.Email);
     }

@@ -64,7 +64,7 @@ public class SeedInitialUsersTest
         // Arrange
         var existingAdmin = new User()
         {
-            UserId = 1,
+            Id = 1,
             Username = "admin",
             Email = "admin@example.com",
             HashedPassword = "hashedpassword",
@@ -91,7 +91,7 @@ public class SeedInitialUsersTest
         {
             new User()
             {
-                UserId = 1,
+                Id = 1,
                 Username = "admin1",
                 Email = "admin1@example.com",
                 HashedPassword = "hashedpassword1",
@@ -99,7 +99,7 @@ public class SeedInitialUsersTest
             },
             new User()
             {
-                UserId = 2,
+                Id = 2,
                 Username = "admin2",
                 Email = "admin2@example.com",
                 HashedPassword = "hashedpassword2",
