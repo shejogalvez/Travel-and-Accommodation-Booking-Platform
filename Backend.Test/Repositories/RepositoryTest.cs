@@ -257,4 +257,67 @@ public class RepositoryTest
         Assert.Equal(originalUsername, retrievedUser!.Username);
         Assert.Equal("newemail@example.com", retrievedUser.Email);
     }
+
+    [Fact]
+    public async Task GetFilteredAsync_ShouldReturnEntitiesMatchingCombinedFilters()
+    {
+        // Arrange
+        var user1 = new User() { Username = "admin1", Email = "user1@example.com", HashedPassword = "pass1" };
+        var user2 = new User() { Username = "adminUser", Email = "admin@example.com", HashedPassword = "pass2" };
+        var user3 = new User() { Username = "admin2", Email = "admin2@example.com", HashedPassword = "pass3" };
+        var user4 = new User() { Username = "user", Email = "admin3@example.com", HashedPassword = "pass4" };
+
+        await _sut.AddAsync(user1);
+        await _sut.AddAsync(user2);
+        await _sut.AddAsync(user3);
+        await _sut.AddAsync(user4);
+        await _sut.SaveAsync();
+
+        // Act
+        var filteredUsers = await _sut.GetFilteredAsync(
+            user => user.Username.StartsWith("admin"),
+            user => user.Email.Contains("admin")
+        );
+
+        // Assert
+        Assert.NotNull(filteredUsers);
+        Assert.Equal(2, filteredUsers.Count());
+        Assert.Contains(filteredUsers, user => user.Username == "adminUser");
+        Assert.Contains(filteredUsers, user => user.Username == "admin2");
+    }
+
+    [Fact]
+    public async Task GetFilteredPaginatedAsync_ShouldReturnNextPageUsingLastIdAndFilters()
+    {
+        // Arrange
+        var users = new[]
+        {
+            new User() { Username = "user1", Email = "user1@example.com", HashedPassword = "pass1" },
+            new User() { Username = "user2", Email = "user2@example.com", HashedPassword = "pass2" },
+            new User() { Username = "admin", Email = "admin@example.com", HashedPassword = "pass3" },
+            new User() { Username = "user3", Email = "user3@example.com", HashedPassword = "pass4" },
+            new User() { Username = "user4", Email = "user4@example.com", HashedPassword = "pass5" }
+        };
+
+        foreach (var user in users)
+        {
+            await _sut.AddAsync(user);
+        }
+
+        await _sut.SaveAsync();
+
+        // Act
+        var firstPage = await _sut.GetFilteredPaginatedAsync(2, 0, user => user.Username.StartsWith("user"));
+        var lastIdFromFirstPage = firstPage.Last().Id;
+        var secondPage = await _sut.GetFilteredPaginatedAsync(2, lastIdFromFirstPage, user => user.Username.StartsWith("user"));
+
+        // Assert
+        Assert.Equal(2, firstPage.Count());
+        Assert.All(firstPage, user => Assert.StartsWith("user", user.Username));
+        Assert.Equal(2, secondPage.Count());
+        Assert.All(secondPage, user => Assert.StartsWith("user", user.Username));
+        Assert.True(firstPage.Max(u => u.Id) < secondPage.Min(u => u.Id));
+        Assert.DoesNotContain(firstPage, user => user.Username == "admin");
+        Assert.DoesNotContain(secondPage, user => user.Username == "admin");
+    }
 }
