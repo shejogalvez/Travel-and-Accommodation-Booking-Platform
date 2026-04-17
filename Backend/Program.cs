@@ -38,6 +38,8 @@ builder.Services.AddScoped<IUserRepository, UserRepository>();
 builder.Services.AddScoped<IPasswordHasher<User>, PasswordHasher<User>>();
 builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddScoped<IJwtTokenGenerator, JwtTokenGenerator>();
+builder.Services.AddScoped<HotelRepository>();
+builder.Services.AddScoped(typeof(IRepository<>), typeof(Repository<>));
 
 builder.Services.AddValidation();
 builder.Services.AddValidatorsFromAssembly(typeof(Program).Assembly, includeInternalTypes: true);
@@ -64,5 +66,9 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapGroup("").MapAuthEndpoints(app.Environment.IsDevelopment());
+
+var apiGroup = app.MapGroup("/api").RequireAuthorization(); 
+var hotelsGroup = apiGroup.MapGroup("/hotels");
+hotelsGroup.MapHotelEndpoints();
 
 app.Run();
