@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using Backend.Db.Models;
 using Backend.Db.Projections;
 using Microsoft.EntityFrameworkCore;
@@ -45,5 +46,22 @@ public class HotelRepository(TravelAndBookingDbContext context) : Repository<Hot
             .ToListAsync();
 
         return await hotelsVisitedByUser;
+    }
+
+    public async Task<Hotel?> GetByIdAsync(
+        int Id,
+        bool includeRooms = true,
+        bool includeAmenities = false,
+        bool includeImages = false,
+        bool includeReviews = false)
+    {
+        return await _context.Hotels
+            .Where(x => x.Id == Id)
+            .IncludeIf(x => x.Rooms, includeRooms)
+            .IncludeIf(x => x.Images, includeImages)
+            .IncludeIf(x => x.Amenities, includeAmenities)
+            .IncludeIf(x => x.Reviews, includeReviews)
+            .AsSplitQuery()
+            .FirstOrDefaultAsync();
     }
 }

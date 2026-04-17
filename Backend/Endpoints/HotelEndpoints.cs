@@ -14,6 +14,7 @@ public static class HotelEndpoints
         group.MapGet("/featured", FeaturedHotels);
         group.MapGet("/recent/{userId}", RecentlyVisitedHotels);
         group.MapGet("/trending", TrendingHotels);
+        group.MapGet("/{hotelId}", GetHotelDetails);
 
         return group;
     }
@@ -116,4 +117,14 @@ public static class HotelEndpoints
         return TypedResults.Ok(result);
     }
 
+    
+    private static async Task<Results<Ok<Hotel>, NotFound>> GetHotelDetails([FromServices] HotelRepository repository, int hotelId)
+    {
+        var result = await repository.GetByIdAsync(hotelId, includeRooms: true, includeAmenities: true, includeReviews: true);
+        if (result is null)
+        {
+            return TypedResults.NotFound();
+        }
+        return TypedResults.Ok(result);
+    }
 }
