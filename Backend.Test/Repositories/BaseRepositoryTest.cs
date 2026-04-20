@@ -20,6 +20,7 @@ public class BaseRepositoryTest<T> : IDisposable where T : BaseEntity
     }
     public void Dispose()
     {
+        _mockDbFactory.Dispose();
         GC.SuppressFinalize(this);
     }
 }

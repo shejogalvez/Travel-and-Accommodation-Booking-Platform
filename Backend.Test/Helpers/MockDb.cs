@@ -5,18 +5,28 @@ using Microsoft.Data.Sqlite;
 
 namespace Backend.Test.Helpers;
 
-public class MockDb : IDbContextFactory<TravelAndBookingDbContext>
+public class MockDb : IDbContextFactory<TravelAndBookingDbContext>, IDisposable
 {
-    public TravelAndBookingDbContext CreateDbContext()
+    private readonly SqliteConnection connection;
+    private readonly DbContextOptions<TravelAndBookingDbContext> options;
+    private readonly string Id = Guid.NewGuid().ToString();
+    public MockDb()
     {
-        var connection = new SqliteConnection("Filename=:memory:");
+        
+        connection = new SqliteConnection($"DataSource={Id};mode=memory;cache=shared");
         connection.Open();
-        var options = new DbContextOptionsBuilder<TravelAndBookingDbContext>()
+        options = new DbContextOptionsBuilder<TravelAndBookingDbContext>()
             .UseSqlite(connection)
             .Options;
-        
         var context = new TravelAndBookingDbContext(options);
         context.Database.EnsureCreated();
-        return context;
+    }
+
+    public TravelAndBookingDbContext CreateDbContext() => new(options);
+
+    public void Dispose()
+    {
+        connection.Close();
+        GC.SuppressFinalize(this);
     }
 }

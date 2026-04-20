@@ -169,8 +169,8 @@ public class RepositoryTest : BaseRepositoryTest<User>
         await _sut.SaveAsync();
         var userId = user.Id;
 
-        // Create a new repository instance with the same context
-        var repository2 = new Repository<User>(_context, _validator);
+        // Create a new repository instance with different context
+        var repository2 = new Repository<User>(_mockDbFactory.CreateDbContext(), _validator);
         var retrievedUser = await repository2.GetByIdAsync(userId);
 
         // Assert
