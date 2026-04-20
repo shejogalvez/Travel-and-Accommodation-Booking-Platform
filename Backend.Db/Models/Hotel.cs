@@ -6,6 +6,9 @@ public class Hotel : BaseEntity
 
     public City City { get; set; } = null!;
 
+    // Onwer was made a string to not overcomplicate my life
+    public string? Owner { get; set; }
+
     public decimal StarRating { get; set; }
 
     public string? Description { get; set; }

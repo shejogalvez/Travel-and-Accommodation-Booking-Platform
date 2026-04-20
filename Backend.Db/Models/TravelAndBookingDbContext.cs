@@ -12,6 +12,8 @@ public class TravelAndBookingDbContext : DbContext
     public virtual DbSet<BookingItem> BookingItems { get; set; }
     public virtual DbSet<Review> Reviews { get; set; }
     public virtual DbSet<Amenity> Amenities { get; set; }
+    public virtual DbSet<CartItem> CartItems { get; set; }
+    public virtual DbSet<ShoppingCart> ShoppingCarts { get; set; }
     public TravelAndBookingDbContext(DbContextOptions<TravelAndBookingDbContext> options)
         : base(options)
     {
@@ -56,6 +58,19 @@ public class TravelAndBookingDbContext : DbContext
         });
         builder.Entity<Amenity>(entity => {
             entity.HasKey(amenity => amenity.Id);
+        });
+
+        builder.Entity<ShoppingCart>(entity => {
+            entity.HasKey(cart => cart.Id);
+        });
+        builder.Entity<CartItem>(entity => {
+            entity.HasKey(ci => ci.Id);
+            entity.HasOne(ci => ci.Room)
+                .WithMany().HasForeignKey(ci => ci.RoomId);
+            entity.Property(ci => ci.UnitPrice)
+                .HasPrecision(9, 2);
+            entity.Property(ci => ci.Discount)
+                .HasPrecision(9, 2);
         });
     }
 }
