@@ -1,11 +1,14 @@
 using System.Linq.Expressions;
 using Backend.Db.Models;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Query;
+using Microsoft.Extensions.Logging;
+using Backend.Db.Utils;
 
 namespace Backend.Db.Repository;
 
-public class Repository<T>(TravelAndBookingDbContext context) : IRepository<T> where T : BaseEntity
+public class Repository<T>(
+    TravelAndBookingDbContext context, 
+    IRepositoryRequestValidator<T> validator) : IRepository<T> where T : BaseEntity
 {
     protected readonly TravelAndBookingDbContext _context = context;
     private readonly DbSet<T> _dbSet = context.Set<T>();
@@ -35,24 +38,48 @@ public class Repository<T>(TravelAndBookingDbContext context) : IRepository<T> w
         return await _dbSet.FindAsync(id);
     }
 
-    public async Task AddAsync(T entity)
+    public async Task<Result> AddAsync(T entity)
     {
-        await _dbSet.AddAsync(entity);
+        var result = validator.ValidateAdd(entity);
+        if (result.IsSuccess)
+        {
+            await _dbSet.AddAsync(entity);
+        }
+        return result;
     }
 
-    public void Update(T entity)
+    public Result Update(T entity)
     {
-        _dbSet.Update(entity);
+        var result = validator.ValidateUpdate(entity);
+        if (result.IsSuccess)
+        {
+            _dbSet.Update(entity);
+        }
+        return result;
     }
 
-    public void Delete(T entity)
+    public Result Delete(T entity)
     {
-        _dbSet.Remove(entity);
+        var result = validator.ValidateDelete(entity);
+        if (result.IsSuccess)
+        {
+            _dbSet.Remove(entity);
+        }
+        return result;
     }
 
-    public async Task SaveAsync()
+    public async Task<Result> SaveAsync()
     {
-        await _context.SaveChangesAsync();
+        try
+        {
+            await _context.SaveChangesAsync();
+            return Result.Success();
+        }
+        catch (Exception e)
+        {
+            var error = Error.Failure(500, $"An unexpected error ocurred when saving changes, Error: {e.Message}");
+            return Result.Failure(error);
+        }
     }
 }
 

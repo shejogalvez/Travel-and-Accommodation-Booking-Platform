@@ -1,6 +1,7 @@
 using Backend.Db.Models;
 using Backend.Db.Models.Auth;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
 
 namespace Backend.Db.Repository;
 
@@ -10,7 +11,10 @@ public interface IUserRepository : IRepository<User>
     Task<User?> GetByUsername(string username);
 }
 
-public class UserRepository(TravelAndBookingDbContext context) : Repository<User>(context), IUserRepository
+public class UserRepository(
+    TravelAndBookingDbContext context,
+    IRepositoryRequestValidator<User> validator)
+    : Repository<User>(context, validator), IUserRepository
 {
     public async Task<User?> GetByUsername(string username)
     {

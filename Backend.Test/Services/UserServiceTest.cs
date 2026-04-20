@@ -4,6 +4,7 @@ using Backend.Db.Models;
 using Backend.Dto;
 using Moq;
 using Microsoft.AspNetCore.Identity;
+using Backend.Db.Utils;
 
 namespace Backend.Test.Services;
 public class UserTest
@@ -25,7 +26,7 @@ public class UserTest
         RegisterDto input = new () { Email="email", Username="username", Password="password" };
         mockRepository.Setup(x => x.AddAsync(It.Is<User>(
             x => x.Email==input.Email && x.Username==input.Username && x.HashedPassword==hashedPassword)))
-            .Returns(Task.CompletedTask)
+            .Returns(async () => Result.Success())
             .Verifiable();
         mockPasswordHasher.Setup(x => x.HashPassword(It.IsAny<User>(), It.IsAny<string>()))
             .Returns(hashedPassword)

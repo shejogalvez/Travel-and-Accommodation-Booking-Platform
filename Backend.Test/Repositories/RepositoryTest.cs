@@ -1,19 +1,19 @@
+using System.Data.Common;
 using Backend.Db.Models;
 using Backend.Db.Repository;
 using Backend.Test.Helpers;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
+using Moq;
 
 namespace Backend.Test.Repositories;
 
-public class RepositoryTest
+public class RepositoryTest : BaseRepositoryTest<User>
 {
-    private readonly MockDb _mockDbFactory = new();
-    private readonly TravelAndBookingDbContext _context;
     private readonly Repository<User> _sut;
-
     public RepositoryTest()
     {
-        _context = _mockDbFactory.CreateDbContext();
-        _sut = new Repository<User>(_context);
+        _sut = new Repository<User>(_context, _validator);
     }
 
     [Fact]
@@ -170,7 +170,7 @@ public class RepositoryTest
         var userId = user.Id;
 
         // Create a new repository instance with the same context
-        var repository2 = new Repository<User>(_context);
+        var repository2 = new Repository<User>(_context, _validator);
         var retrievedUser = await repository2.GetByIdAsync(userId);
 
         // Assert
@@ -224,7 +224,7 @@ public class RepositoryTest
         
         // Create new context to check if data persisted
         var newContext = _mockDbFactory.CreateDbContext();
-        var repository3 = new Repository<User>(newContext);
+        var repository3 = new Repository<User>(newContext, _validator);
         var allUsers = await repository3.GetAllAsync();
 
         // Assert
@@ -319,5 +319,99 @@ public class RepositoryTest
         Assert.True(firstPage.Max(u => u.Id) < secondPage.Min(u => u.Id));
         Assert.DoesNotContain(firstPage, user => user.Username == "admin");
         Assert.DoesNotContain(secondPage, user => user.Username == "admin");
+    }
+
+    [Fact]
+    public async Task Update_UntrackedEntity_ShouldUpdateIfExists()
+    {
+        // Arrange
+        var user = new User()
+        {
+            Username = "testuser",
+            Email = "test@example.com",
+            HashedPassword = "hashedpassword"
+        };
+
+        await _sut.AddAsync(user);
+        await _sut.SaveAsync();
+
+        var userId = user.Id;
+
+        var newContext = _mockDbFactory.CreateDbContext();
+        var newRepo = new Repository<User>(newContext, _validator);
+        var untrackedUser = new User()
+        {
+            Id = userId,
+            Username = "newUser",
+            Email = "newemail@example.com",
+            HashedPassword = "hashedpassword"
+        };
+
+        // Act
+        var result = newRepo.Update(untrackedUser);
+        await newRepo.SaveAsync();
+
+        // Assert
+        Assert.True(result.IsSuccess);
+        var retrievedUser = await newRepo.GetByIdAsync(untrackedUser.Id);
+        Assert.NotNull(retrievedUser);
+        Assert.Equal("newemail@example.com", retrievedUser.Email);
+    }
+
+    [Fact]
+    public async Task Update_UntrackedEntity_ShouldFailIfNotExists()
+    {
+        // Arrange
+        var user = new User()
+        {
+            Username = "testuser",
+            Email = "test@example.com",
+            HashedPassword = "hashedpassword"
+        };
+
+        await _sut.AddAsync(user);
+        await _sut.SaveAsync();
+
+        var userId = user.Id;
+
+        var newContext = _mockDbFactory.CreateDbContext();
+        var newRepo = new Repository<User>(newContext, _validator);
+        var untrackedUser = new User()
+        {
+            Id = 9999,
+            Username = "newUser",
+            Email = "newemail@example.com",
+            HashedPassword = "hashedpassword"
+        };
+
+        // Act & Assert
+        var result = newRepo.Update(untrackedUser);
+        Assert.True(result.IsFailure);
+    }
+
+    [Fact]
+    public async Task Update_NewEntity_ShouldFail()
+    {
+        // Arrange
+        var user = new User()
+        {
+            Username = "testuser",
+            Email = "test@example.com",
+            HashedPassword = "hashedpassword"
+        };
+
+        await _sut.AddAsync(user);
+        await _sut.SaveAsync();
+
+        var newUser = new User()
+        {
+            Username = "newUser",
+            Email = "newemail@example.com",
+            HashedPassword = "hashedpassword"
+        };
+
+        // Act & Assert
+        var result = _sut.Update(newUser);
+        Assert.True(result.IsFailure);
     }
 }

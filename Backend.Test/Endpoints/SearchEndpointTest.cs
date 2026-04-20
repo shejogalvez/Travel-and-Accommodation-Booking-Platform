@@ -6,19 +6,19 @@ using Backend.Test.Helpers;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Backend.Endpoints;
 using System.Net.Http.Json;
+using Moq;
+using Microsoft.Extensions.Logging;
+using Backend.Test.Repositories;
 
 namespace Backend.Test.Endpointsd;
 
-public class SearchEndpointTest : IClassFixture<WebApplicationFactory<Program>>
+public sealed class SearchEndpointTest : BaseRepositoryTest<Hotel>
 {
-    private readonly MockDb _mockDbFactory = new();
-    private readonly TravelAndBookingDbContext _context;
     private readonly HotelRepository _repository;
 
     public SearchEndpointTest()
     {
-        _context = _mockDbFactory.CreateDbContext();
-        _repository = new HotelRepository(_context);
+        _repository = new HotelRepository(_context, _validator);
         SeedData();
     }
 

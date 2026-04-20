@@ -2,20 +2,20 @@ using Backend.Db.Models;
 using Backend.Db.Models.Auth;
 using Backend.Db.Repository;
 using Backend.Test.Helpers;
+using Castle.Core.Logging;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
+using Moq;
 
 namespace Backend.Test.Repositories;
 
-public class UserRepositoryTest
+public class UserRepositoryTest : BaseRepositoryTest<User>
 {
-    private readonly MockDb _mockDbFactory = new();
-    private readonly TravelAndBookingDbContext _context;
     private readonly UserRepository _sut;
 
     public UserRepositoryTest()
     {
-        _context = _mockDbFactory.CreateDbContext();
-        _sut = new UserRepository(_context);
+        _sut = new UserRepository(_context, _validator);
     }
 
     [Fact]
@@ -283,11 +283,15 @@ public class UserRepositoryTest
         var user1 = new User() { Username = "user", Email = "user1@example.com", HashedPassword = "pass1" };
         var user2 = new User() { Username = "user", Email = "user2@example.com", HashedPassword = "pass2" };
 
-        await _sut.AddAsync(user1);
-        await _sut.AddAsync(user2);
+        // Act
+        var result1 = await _sut.AddAsync(user1);
+        var result2 = await _sut.AddAsync(user2);
 
-        // Act & Assert
-        await Assert.ThrowsAsync<DbUpdateException>(_sut.SaveAsync);
+        // Assert
+        var saveResult = await _sut.SaveAsync();
+        Assert.True(result1.IsSuccess);
+        // TODO: AddAsync should catch error instead of being catched on SaveAsync
+        Assert.True(result2.IsFailure || saveResult.IsFailure);
     }
 
     [Fact]
@@ -297,10 +301,14 @@ public class UserRepositoryTest
         var user1 = new User() { Username = "user1", Email = "user@example.com", HashedPassword = "pass1" };
         var user2 = new User() { Username = "user2", Email = "user@example.com", HashedPassword = "pass2" };
 
-        await _sut.AddAsync(user1);
-        await _sut.AddAsync(user2);
+        // Act
+        var result1 = await _sut.AddAsync(user1);
+        var result2 = await _sut.AddAsync(user2);
 
-        // Act & Assert
-        await Assert.ThrowsAsync<DbUpdateException>(_sut.SaveAsync);
+        // Assert
+        var saveResult = await _sut.SaveAsync();
+        Assert.True(result1.IsSuccess);
+        // TODO: AddAsync should catch error instead of being catched on SaveAsync
+        Assert.True(result2.IsFailure || saveResult.IsFailure);
     }
 }

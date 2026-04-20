@@ -2,10 +2,14 @@ using System.Diagnostics;
 using Backend.Db.Models;
 using Backend.Db.Projections;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
 
 namespace Backend.Db.Repository;
 
-public class HotelRepository(TravelAndBookingDbContext context) : Repository<Hotel>(context)
+public class HotelRepository(
+    TravelAndBookingDbContext context,
+    IRepositoryRequestValidator<Hotel> validator)
+    : Repository<Hotel>(context, validator)
 {
     public async Task<List<HotelWithDiscountedRoom>> GetHotelsWithDiscountedRoomsAsync(int maxCount = int.MaxValue)
     {
@@ -50,7 +54,7 @@ public class HotelRepository(TravelAndBookingDbContext context) : Repository<Hot
 
     public async Task<Hotel?> GetByIdAsync(
         int Id,
-        bool includeRooms = true,
+        bool includeRooms = false,
         bool includeAmenities = false,
         bool includeImages = false,
         bool includeReviews = false)
@@ -63,5 +67,10 @@ public class HotelRepository(TravelAndBookingDbContext context) : Repository<Hot
             .IncludeIf(x => x.Reviews, includeReviews)
             .AsSplitQuery()
             .FirstOrDefaultAsync();
+    }
+
+    public async Task<List<Room>> GetHotelRooms(int Id)
+    {
+        return await _context.Rooms.Where(r => r.HotelId == Id).Include(r => r.Images).ToListAsync();
     }
 }
