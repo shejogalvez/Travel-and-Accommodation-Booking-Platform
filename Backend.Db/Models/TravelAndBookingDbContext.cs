@@ -20,28 +20,42 @@ public class TravelAndBookingDbContext : DbContext
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);
-        builder.Entity<User>()
-            .HasKey(user => user.Id);
-        builder.Entity<User>()
-            .HasIndex(nameof(User.Username)).IsUnique();
-        builder.Entity<User>()
-            .HasIndex(nameof(User.Email)).IsUnique();
-        builder.Entity<Hotel>()
-            .HasKey(hotel => hotel.Id);
-        builder.Entity<City>()
-            .HasKey(city => city.Id);
-        builder.Entity<Room>()
-            .HasKey(room => room.Id);
-        builder.Entity<Room>()
-            .Property(room => room.DiscountedPrice)
-            .HasComputedColumnSql("[Price] * (1 - [DiscountPercentage])", stored: false);
-        builder.Entity<Booking>()
-            .HasKey(booking => booking.Id);
-        builder.Entity<BookingItem>()
-            .HasKey(bookingItem => bookingItem.Id);
-        builder.Entity<Review>()
-            .HasKey(review => review.Id);
-        builder.Entity<Amenity>()
-            .HasKey(amenity => amenity.Id);
+        builder.Entity<User>(entity =>
+        {
+            entity.HasKey(user => user.Id);
+            entity.HasIndex(nameof(User.Username)).IsUnique();
+            entity.HasIndex(nameof(User.Email)).IsUnique();
+        });
+        builder.Entity<Hotel>(entity => { 
+            entity.HasKey(hotel => hotel.Id);
+            entity.Property(hotel => hotel.StarRating).HasPrecision(9, 7);
+        });
+        builder.Entity<City>(entity => {
+            entity.HasKey(city => city.Id);
+        });
+        builder.Entity<Room>(entity => {
+            entity.HasKey(room => room.Id);
+            entity.Property(room => room.DiscountedPrice)
+                .HasComputedColumnSql("[Price] * (1 - [DiscountPercentage])", stored: false)
+                .HasPrecision(9, 2);
+            entity.Property(room => room.Price)
+                .HasPrecision(9, 2);
+            entity.Property(room => room.DiscountPercentage)
+                .HasPrecision(5, 4);
+        });
+        builder.Entity<Booking>(entity => {
+            entity.HasKey(booking => booking.Id);
+            entity.Property(b => b.TotalPrice).HasPrecision(19, 2);
+        });
+        builder.Entity<BookingItem>(entity => {
+            entity.HasKey(bookingitem => bookingitem.Id);
+            entity.Property(b => b.PricePerNight).HasPrecision(9, 2);
+        });
+        builder.Entity<Review>(entity => {
+            entity.HasKey(review => review.Id);
+        });
+        builder.Entity<Amenity>(entity => {
+            entity.HasKey(amenity => amenity.Id);
+        });
     }
 }
