@@ -61,9 +61,9 @@ public sealed class SearchEndpointTest : BaseRepositoryTest<Hotel>
         {
             rooms.AddRange(new[]
             {
-                new Room { Hotel = hotel, CapacityAdults = 2, CapacityChildren = 0, Price = 100, DiscountPercentage = 0 , Number = "125"},
-                new Room { Hotel = hotel, CapacityAdults = 4, CapacityChildren = 2, Price = 200, DiscountPercentage = 0.1m , Number = "124"},
-                new Room { Hotel = hotel, CapacityAdults = 1, CapacityChildren = 0, Price = 50, DiscountPercentage = 0, Number = "126" }
+                new Room { Hotel = hotel, CapacityAdults = 2, CapacityChildren = 0, Price = 100, DiscountPercentage = 0 , Name = "125"},
+                new Room { Hotel = hotel, CapacityAdults = 4, CapacityChildren = 2, Price = 200, DiscountPercentage = 0.1m , Name = "124"},
+                new Room { Hotel = hotel, CapacityAdults = 1, CapacityChildren = 0, Price = 50, DiscountPercentage = 0, Name = "126" }
             });
         }
         context.Rooms.AddRange(rooms);
@@ -80,7 +80,7 @@ public sealed class SearchEndpointTest : BaseRepositoryTest<Hotel>
         await context.SaveChangesAsync();
 
         // Add booking items
-        var room1 = rooms.First(r => r.Hotel.Name == "Grand Hotel NY" && r.Number == "124");
+        var room1 = rooms.First(r => r.Hotel.Name == "Grand Hotel NY" && r.Name == "124");
         var room2 = rooms.First(r => r.Hotel.Name == "Luxury Paris");
         context.BookingItems.AddRange(
             new BookingItem { Booking = booking1, Room = room1 },

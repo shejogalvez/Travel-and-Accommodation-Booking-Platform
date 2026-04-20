@@ -2,7 +2,7 @@ namespace Backend.Db.Models;
 
 public class Hotel : BaseEntity
 {
-    public string Name { get; set; } = null!;
+    public required string Name { get; set; }
 
     public City City { get; set; } = null!;
 

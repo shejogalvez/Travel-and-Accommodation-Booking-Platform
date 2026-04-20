@@ -8,13 +8,15 @@ public class Room : BaseEntity
 
     public Hotel Hotel { get; set; } = null!;
 
-    public string Number { get; set; } = null!;
+    public required string Name { get; set; }
+
+    public string? Description { get; set; }
 
     public decimal Price { get; set; }
 
-    public int CapacityAdults { get; set; }
+    public required int CapacityAdults { get; set; }
 
-    public int CapacityChildren { get; set; }
+    public required int CapacityChildren { get; set; }
 
     public bool IsAvailable { get; set; }
 

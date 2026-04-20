@@ -9,7 +9,7 @@ public class Booking : BaseEntity
     public DateTime CheckOut { get; set; }
 
     public decimal TotalPrice { get; set; }
-    public string ConfirmationNumber { get; set; } = null!;
+    public required string ConfirmationNumber { get; set; }
 
 
     public ICollection<BookingItem> BookingItems { get; set; } = null!;

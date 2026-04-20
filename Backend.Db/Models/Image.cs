@@ -2,11 +2,11 @@ namespace Backend.Db.Models;
 
 public class Image<T> : BaseEntity where T : BaseEntity
 {
-    public string Url { get; set; } = null!;
+    public required string Url { get; set; }
 
     public int SizeKB { get; set; }
 
-    public string Format { get; set; } = null!;
+    public string? Format { get; set; }
 
     int OwnerId { get; set; }
     T Owner { get; set; } = null!;

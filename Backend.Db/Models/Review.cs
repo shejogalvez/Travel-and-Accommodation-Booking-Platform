@@ -10,7 +10,7 @@ public class Review : BaseEntity
 
     public Hotel Hotel { get; set; } = null!;
 
-    public int Rating { get; set; }
+    public required int Rating { get; set; }
 
-    public string Comment { get; set; } = null!;
+    public string? Comment { get; set; }
 }

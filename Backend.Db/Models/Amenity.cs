@@ -2,7 +2,7 @@ namespace Backend.Db.Models;
 
 public class Amenity : BaseEntity
 {
-    public string Name { get; set; } = null!;
+    public required string Name { get; set; }
 
     public ICollection<Hotel> Hotels { get; set; } = null!;
 

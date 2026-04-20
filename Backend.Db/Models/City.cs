@@ -2,9 +2,9 @@ namespace Backend.Db.Models;
 
 public class City : BaseEntity
 {
-    public string Name { get; set; } = null!;
-    public string Country { get; set; } = null!;
-    public string PostOffice { get; set; } = null!;
+    public required string Name { get; set; }
+    public required string Country { get; set; }
+    public string? PostOffice { get; set; }
 
     public ICollection<Hotel> Hotels { get; set; } = null!;
 }
