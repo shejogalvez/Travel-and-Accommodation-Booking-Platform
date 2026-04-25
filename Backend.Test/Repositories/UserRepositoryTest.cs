@@ -15,7 +15,7 @@ public class UserRepositoryTest : BaseRepositoryTest<User>
 
     public UserRepositoryTest()
     {
-        _sut = new UserRepository(_context, _validator);
+        _sut = new UserRepository(_context);
     }
 
     [Fact]
@@ -284,14 +284,14 @@ public class UserRepositoryTest : BaseRepositoryTest<User>
         var user2 = new User() { Username = "user", Email = "user2@example.com", HashedPassword = "pass2" };
 
         // Act
-        var result1 = await _sut.AddAsync(user1);
-        var result2 = await _sut.AddAsync(user2);
+        await _sut.AddAsync(user1);
+        await _sut.AddAsync(user2);
+        var saveResult = await _sut.SaveAsync();
+        var savedUsers = await _sut.GetAllAsync();
 
         // Assert
-        var saveResult = await _sut.SaveAsync();
-        Assert.True(result1.IsSuccess);
-        // TODO: AddAsync should catch error instead of being catched on SaveAsync
-        Assert.True(result2.IsFailure || saveResult.IsFailure);
+        Assert.Empty(savedUsers);
+        Assert.True(saveResult.IsFailure);
     }
 
     [Fact]
@@ -302,13 +302,13 @@ public class UserRepositoryTest : BaseRepositoryTest<User>
         var user2 = new User() { Username = "user2", Email = "user@example.com", HashedPassword = "pass2" };
 
         // Act
-        var result1 = await _sut.AddAsync(user1);
-        var result2 = await _sut.AddAsync(user2);
+        await _sut.AddAsync(user1);
+        await _sut.AddAsync(user2);
+        var saveResult = await _sut.SaveAsync();
+        var savedUsers = await _sut.GetAllAsync();
 
         // Assert
-        var saveResult = await _sut.SaveAsync();
-        Assert.True(result1.IsSuccess);
-        // TODO: AddAsync should catch error instead of being catched on SaveAsync
-        Assert.True(result2.IsFailure || saveResult.IsFailure);
+        Assert.Empty(savedUsers);
+        Assert.True(saveResult.IsFailure);
     }
 }

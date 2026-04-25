@@ -7,9 +7,8 @@ using Microsoft.Extensions.Logging;
 namespace Backend.Db.Repository;
 
 public class HotelRepository(
-    TravelAndBookingDbContext context,
-    IRepositoryRequestValidator<Hotel> validator)
-    : Repository<Hotel>(context, validator)
+    TravelAndBookingDbContext context)
+    : Repository<Hotel>(context)
 {
     public async Task<List<HotelWithDiscountedRoom>> GetHotelsWithDiscountedRoomsAsync(int maxCount = int.MaxValue)
     {

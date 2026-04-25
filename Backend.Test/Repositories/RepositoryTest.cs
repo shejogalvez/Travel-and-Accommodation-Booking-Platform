@@ -13,7 +13,7 @@ public class RepositoryTest : BaseRepositoryTest<User>
     private readonly Repository<User> _sut;
     public RepositoryTest()
     {
-        _sut = new Repository<User>(_context, _validator);
+        _sut = new Repository<User>(_context);
     }
 
     [Fact]
@@ -170,7 +170,7 @@ public class RepositoryTest : BaseRepositoryTest<User>
         var userId = user.Id;
 
         // Create a new repository instance with different context
-        var repository2 = new Repository<User>(_mockDbFactory.CreateDbContext(), _validator);
+        var repository2 = new Repository<User>(_mockDbFactory.CreateDbContext());
         var retrievedUser = await repository2.GetByIdAsync(userId);
 
         // Assert
@@ -224,7 +224,7 @@ public class RepositoryTest : BaseRepositoryTest<User>
         
         // Create new context to check if data persisted
         var newContext = _mockDbFactory.CreateDbContext();
-        var repository3 = new Repository<User>(newContext, _validator);
+        var repository3 = new Repository<User>(newContext);
         var allUsers = await repository3.GetAllAsync();
 
         // Assert
@@ -338,7 +338,7 @@ public class RepositoryTest : BaseRepositoryTest<User>
         var userId = user.Id;
 
         var newContext = _mockDbFactory.CreateDbContext();
-        var newRepo = new Repository<User>(newContext, _validator);
+        var newRepo = new Repository<User>(newContext);
         var untrackedUser = new User()
         {
             Id = userId,
@@ -348,8 +348,8 @@ public class RepositoryTest : BaseRepositoryTest<User>
         };
 
         // Act
-        var result = newRepo.Update(untrackedUser);
-        await newRepo.SaveAsync();
+        newRepo.Update(untrackedUser);
+        var result = await newRepo.SaveAsync();
 
         // Assert
         Assert.True(result.IsSuccess);
@@ -375,7 +375,7 @@ public class RepositoryTest : BaseRepositoryTest<User>
         var userId = user.Id;
 
         var newContext = _mockDbFactory.CreateDbContext();
-        var newRepo = new Repository<User>(newContext, _validator);
+        var newRepo = new Repository<User>(newContext);
         var untrackedUser = new User()
         {
             Id = 9999,
@@ -385,12 +385,14 @@ public class RepositoryTest : BaseRepositoryTest<User>
         };
 
         // Act & Assert
-        var result = newRepo.Update(untrackedUser);
+        newRepo.Update(untrackedUser);
+        var result = await newRepo.SaveAsync(); 
+        
         Assert.True(result.IsFailure);
     }
 
     [Fact]
-    public async Task Update_NewEntity_ShouldFail()
+    public async Task Update_NewEntity_ShouldCreateNewUser_Whatever()
     {
         // Arrange
         var user = new User()
@@ -411,7 +413,44 @@ public class RepositoryTest : BaseRepositoryTest<User>
         };
 
         // Act & Assert
-        var result = _sut.Update(newUser);
+        _sut.Update(newUser);
+        await _sut.SaveAsync(); 
+        
+        var savedUsers = await _sut.GetAllAsync();
+        Assert.Equal(2, savedUsers.Count);
+    }
+
+    
+    [Fact]
+    public async Task Delete_UntrackedEntity_ShouldFailIfNotExists()
+    {
+        // Arrange
+        var user = new User()
+        {
+            Username = "testuser",
+            Email = "test@example.com",
+            HashedPassword = "hashedpassword"
+        };
+
+        await _sut.AddAsync(user);
+        await _sut.SaveAsync();
+
+        var userId = user.Id;
+
+        var newContext = _mockDbFactory.CreateDbContext();
+        var newRepo = new Repository<User>(newContext);
+        var untrackedUser = new User()
+        {
+            Id = 9999,
+            Username = "newUser",
+            Email = "newemail@example.com",
+            HashedPassword = "hashedpassword"
+        };
+
+        // Act & Assert
+        newRepo.Delete(untrackedUser);
+        var result = await newRepo.SaveAsync(); 
+        
         Assert.True(result.IsFailure);
     }
 }

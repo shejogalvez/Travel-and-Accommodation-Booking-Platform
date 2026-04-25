@@ -7,11 +7,10 @@ using Backend.Db.Utils;
 namespace Backend.Db.Repository;
 
 public class Repository<T>(
-    TravelAndBookingDbContext context, 
-    IRepositoryRequestValidator<T> validator) : IRepository<T> where T : BaseEntity
+    TravelAndBookingDbContext context) : IRepository<T> where T : BaseEntity
 {
     protected readonly TravelAndBookingDbContext _context = context;
-    private readonly DbSet<T> _dbSet = context.Set<T>();
+    protected readonly DbSet<T> _dbSet = context.Set<T>();
 
     public async Task<List<T>> GetAllAsync()
     {
@@ -38,34 +37,19 @@ public class Repository<T>(
         return await _dbSet.FindAsync(id);
     }
 
-    public async Task<Result> AddAsync(T entity)
+    public virtual async Task AddAsync(T entity)
     {
-        var result = validator.ValidateAdd(entity);
-        if (result.IsSuccess)
-        {
-            await _dbSet.AddAsync(entity);
-        }
-        return result;
+        await _dbSet.AddAsync(entity);
     }
 
-    public Result Update(T entity)
+    public virtual void Update(T entity)
     {
-        var result = validator.ValidateUpdate(entity);
-        if (result.IsSuccess)
-        {
-            _dbSet.Update(entity);
-        }
-        return result;
+        _dbSet.Update(entity);
     }
 
-    public Result Delete(T entity)
+    public virtual void Delete(T entity)
     {
-        var result = validator.ValidateDelete(entity);
-        if (result.IsSuccess)
-        {
-            _dbSet.Remove(entity);
-        }
-        return result;
+        _dbSet.Remove(entity);
     }
 
     public async Task<Result> SaveAsync()

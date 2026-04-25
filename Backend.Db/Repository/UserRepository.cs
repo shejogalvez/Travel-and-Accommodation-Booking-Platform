@@ -12,9 +12,8 @@ public interface IUserRepository : IRepository<User>
 }
 
 public class UserRepository(
-    TravelAndBookingDbContext context,
-    IRepositoryRequestValidator<User> validator)
-    : Repository<User>(context, validator), IUserRepository
+    TravelAndBookingDbContext context)
+    : Repository<User>(context), IUserRepository
 {
     public async Task<User?> GetByUsername(string username)
     {
