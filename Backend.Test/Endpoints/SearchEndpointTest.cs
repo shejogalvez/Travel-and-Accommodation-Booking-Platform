@@ -15,10 +15,12 @@ namespace Backend.Test.Endpointsd;
 public sealed class SearchEndpointTest : BaseRepositoryTest<Hotel>
 {
     private readonly HotelRepository _repository;
+    private readonly HotelEndpoints _controller;
 
     public SearchEndpointTest()
     {
-        _repository = new HotelRepository(_context, _validator);
+        _repository = new HotelRepository(_context);
+        _controller = new HotelEndpoints(_repository);
         SeedData();
     }
 
@@ -92,9 +94,14 @@ public sealed class SearchEndpointTest : BaseRepositoryTest<Hotel>
     [Fact]
     public async Task SearchHotels_ByHotelName_ReturnsMatchingHotels()
     {
+        // Arrange 
+        HotelSearchRequest request = new()
+        {
+            SearchInput = "Grand"
+        };
 
         // Act
-        var response = await HotelEndpoints.SearchHotels(repository: _repository, searchInput:"Grand");
+        var response = await _controller.SearchHotels(request);
 
         // Assert
         var result = response.Value;
@@ -106,9 +113,14 @@ public sealed class SearchEndpointTest : BaseRepositoryTest<Hotel>
     [Fact]
     public async Task SearchHotels_ByCityName_ReturnsMatchingHotels()
     {
+        // Arrange 
+        HotelSearchRequest request = new()
+        {
+            SearchInput = "New York"
+        };
 
         // Act
-        var response = await HotelEndpoints.SearchHotels(repository: _repository, searchInput:"New York");
+        var response = await _controller.SearchHotels(request);
 
         // Assert
         var result = response.Value;
@@ -119,18 +131,20 @@ public sealed class SearchEndpointTest : BaseRepositoryTest<Hotel>
     [Fact]
     public async Task SearchHotels_WithAvailabilityFilter_ReturnsAvailableHotels()
     {
-        // Arrange
-        var checkIn = DateTime.UtcNow.AddDays(1);
-        var checkOut = DateTime.UtcNow.AddDays(4);
+        // Arrange 
+        HotelSearchRequest request = new()
+        {
+            SearchInput = "New York",
+            CheckInDate = DateTime.UtcNow.AddDays(1),
+            CheckOutDate = DateTime.UtcNow.AddDays(4),
+            Rooms = 1,
+            Adults = 4
+        };
 
         // Act
-        var response = await HotelEndpoints.SearchHotels(
-            repository: _repository, 
-            searchInput:"New York",
-            checkInDate: checkIn,
-            checkOutDate: checkOut,
-            rooms: 1,
-            adults: 4
+        var response = await _controller.SearchHotels(
+            
+            request: request
         );
 
         // Assert
@@ -143,9 +157,15 @@ public sealed class SearchEndpointTest : BaseRepositoryTest<Hotel>
     [Fact]
     public async Task SearchHotels_WithPriceFilter_ReturnsHotelsInRange()
     {
+        // Arrange 
+        HotelSearchRequest request = new()
+        {
+            PriceFrom = 50,
+            PriceTo = 150
+        };
 
         // Act
-        var response = await HotelEndpoints.SearchHotels(repository: _repository, priceFrom: 50, priceTo:150);
+        var response = await _controller.SearchHotels(request);
 
         // Assert
         var result = response.Value;
@@ -157,24 +177,112 @@ public sealed class SearchEndpointTest : BaseRepositoryTest<Hotel>
     [Fact]
     public async Task SearchHotels_WithPagination_ReturnsNextPage()
     {
+        // Arrange 
+        HotelSearchRequest request = new()
+        {
+            Count = 5
+        };
+
         // First page
-        var response1 = await HotelEndpoints.SearchHotels(repository: _repository, count: 5);
+        var response1 = await _controller.SearchHotels(request);
         var result1 = response1.Value;
         Assert.Equal(5, result1!.Count());
 
         // Second page
-        var lastId = result1!.Last().Id; 
+        var request2 = request with {LastHotelId = result1!.Last().Id}; 
 
-        var response2 = await HotelEndpoints.SearchHotels(repository: _repository, count: 5, lastHotelId: 5);
+        var response2 = await _controller.SearchHotels(request2);
         var result2 = response2.Value;
         Assert.All(result2!, x => Assert.True(x.Id > 5) );
     }
 
     [Fact]
+    public async Task SearchHotels_WithTooLowPrice_ReturnsEmpty()
+    {
+        // Arrange 
+        HotelSearchRequest request = new()
+        {
+            PriceTo = 1
+        };
+
+        // Act
+        var response = await _controller.SearchHotels(request);
+
+        // Assert
+        var result = response.Value;
+        Assert.NotNull(result);
+        Assert.Empty(result);
+    }
+
+    [Fact]
+    public async Task SearchHotels_WithTooHighPrice_ReturnsEmpty()
+    {
+        // Arrange 
+        HotelSearchRequest request = new()
+        {
+            PriceFrom = 999999999
+        };
+
+        // Act
+        var response = await _controller.SearchHotels(request);
+
+        // Assert
+        var result = response.Value;
+        Assert.NotNull(result);
+        Assert.Empty(result);
+    }
+
+    [Fact]
+    public async Task SearchHotels_WithFullyBookedRooms_ReturnsEmpty()
+    {
+        // Arrange 
+        var user = _context.Users.First();
+        foreach (var room in _context.Rooms)
+        {
+            var booking = new Booking { 
+                User = user,
+                CheckIn = DateTime.UtcNow.AddDays(-1),
+                CheckOut = DateTime.UtcNow.AddDays(2),
+                ConfirmationNumber=Guid.NewGuid().ToString(),
+            };
+            _context.Bookings.Add(booking);
+            _context.BookingItems.Add(new BookingItem { Booking = booking, Room = room });
+            await _context.SaveChangesAsync();
+        }
+        HotelSearchRequest request = new () { CheckInDate = DateTime.UtcNow, CheckOutDate = DateTime.Now.AddDays(1) };
+
+        // Act
+        var response = await _controller.SearchHotels(request);
+
+        // Assert
+        var result = response.Value;
+        Assert.NotNull(result);
+        Assert.Empty(result);
+    }
+
+    [Fact]
+    public async Task SearchHotels_WithTooManyChildren_ReturnsEmpty()
+    {
+        // Arrange 
+        HotelSearchRequest request = new () { Children = 100 };
+
+        // Act
+        var response = await _controller.SearchHotels(request);
+
+        // Assert
+        var result = response.Value;
+        Assert.NotNull(result);
+        Assert.Empty(result);
+    }
+
+    [Fact]
     public async Task SearchHotels_WithDefaultParameters_ReturnsResults()
     {
+        // Arrange 
+        HotelSearchRequest request = new ();
+
         // Act
-        var response = await HotelEndpoints.SearchHotels(repository: _repository);
+        var response = await _controller.SearchHotels(request);
 
         // Assert
         var result = response.Value;

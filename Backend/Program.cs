@@ -51,6 +51,7 @@ builder.Services.AddAuthorizationBuilder()
 builder.Services.AddTransient<SeedInitialUserService>();
 builder.Services.Configure<InitialUserOptions>(builder.Configuration.GetSection("RootAdminData"));
 
+builder.Services.AddControllers();
 var app = builder.Build();
 
 app.SeedInitialUsers();
@@ -69,7 +70,6 @@ app.UseAuthorization();
 app.MapGroup("").MapAuthEndpoints(app.Environment.IsDevelopment());
 
 var apiGroup = app.MapGroup("/api").RequireAuthorization(); 
-var hotelsGroup = apiGroup.MapGroup("/hotels");
-hotelsGroup.MapHotelEndpoints();
+apiGroup.MapControllers();
 
 app.Run();
