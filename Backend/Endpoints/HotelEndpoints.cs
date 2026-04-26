@@ -75,14 +75,14 @@ public class HotelEndpoints(HotelRepository repository) : ControllerBase
         var checkOutDate = request.CheckOutDate ?? DateTime.UtcNow.AddDays(1);
         var amenities = request.Amenities ?? [];
         // Super query with extra sprinkles
-        var dbResult = await repository.GetFilteredPaginatedAsync(
+        var dbResult = await repository.GetPaginatedAsync(
             count: request.Count,
             lastId: request.LastHotelId,
-            // Simple match on the name
-            x => x.City.Name.Contains(request.SearchInput) 
-                || x.Name.Contains(request.SearchInput),
+            // Simple match on the name or city
+            x => (x.City.Name.Contains(request.SearchInput) 
+                || x.Name.Contains(request.SearchInput))
             // Check that hotels has at least {rooms} rooms that satsify that...
-            x => request.Rooms <= x.Rooms.Count(r => 
+            && request.Rooms <= x.Rooms.Count(r => 
                 // There are no bookings between the input date range
                 r.BookingItems.All(
                     bi => bi.Booking.CheckOut < checkInDate
@@ -94,9 +94,11 @@ public class HotelEndpoints(HotelRepository repository) : ControllerBase
                 // room price is between range
                 && r.DiscountedPrice >= request.PriceFrom
                 && r.DiscountedPrice <= request.PriceTo
-            ),
+            )
             // Check that hotel has all amenities
-            hotel => amenities.All(amenityName => hotel.Amenities.Select(a => a.Name).Contains(amenityName))
+            && amenities.All(amenityName => x.Amenities.Select(a => a.Name).Contains(amenityName))
+            
+            , includeProperties: nameof(City)
         );
         var result = dbResult.Select(hotel => new HotelResultDto()
         {

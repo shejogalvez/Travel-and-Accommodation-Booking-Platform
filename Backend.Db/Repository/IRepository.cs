@@ -9,9 +9,18 @@ public interface IRepository<T> where T : class
     Task AddAsync(T entity);
     void Delete(T entity);
     void Update(T entity);
+    Task<T?> FirstOrDefaultAsync(Expression<Func<T, bool>> expression);
     Task<List<T>> GetAllAsync();
-    Task<List<T>> GetFilteredAsync(params IEnumerable<Expression<Func<T, bool>>> filters);
-    Task<List<T>> GetFilteredPaginatedAsync(int count, int lastId, params IEnumerable<Expression<Func<T, bool>>> filters);
+    Task<List<T>> GetAsync(
+        Expression<Func<T, bool>>? filter = null,
+        Func<IQueryable<T>, IOrderedQueryable<T>>? orderBy = null,
+        string includeProperties = "");
+    Task<List<T>> GetPaginatedAsync(
+        int count, int lastId,
+        Expression<Func<T, bool>>? filter = null,
+        Func<IQueryable<T>, IOrderedQueryable<T>>? orderBy = null,
+        string includeProperties = "");
+
     Task<T?> GetByIdAsync(int id);
     Task<Result> SaveAsync();
 }

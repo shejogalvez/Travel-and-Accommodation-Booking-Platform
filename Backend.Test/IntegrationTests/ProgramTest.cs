@@ -15,7 +15,7 @@ public class BasicTests
 
     [Theory]
     [InlineData("/nonexistant-endpoint")]
-    public async Task Get_EndpointsReturnSuccessAndCorrectContentType(string url)
+    public async Task Get_EndpointsReturnCorrectContentType(string url)
     {
         // Arrange
         var client = _factory.CreateClient();

@@ -274,9 +274,9 @@ public class RepositoryTest : BaseRepositoryTest<User>
         await _sut.SaveAsync();
 
         // Act
-        var filteredUsers = await _sut.GetFilteredAsync(
-            user => user.Username.StartsWith("admin"),
-            user => user.Email.Contains("admin")
+        var filteredUsers = await _sut.GetAsync(
+            user => user.Username.StartsWith("admin")
+                && user.Email.Contains("admin")
         );
 
         // Assert
@@ -307,9 +307,9 @@ public class RepositoryTest : BaseRepositoryTest<User>
         await _sut.SaveAsync();
 
         // Act
-        var firstPage = await _sut.GetFilteredPaginatedAsync(2, 0, user => user.Username.StartsWith("user"));
+        var firstPage = await _sut.GetPaginatedAsync(2, 0, user => user.Username.StartsWith("user"));
         var lastIdFromFirstPage = firstPage.Last().Id;
-        var secondPage = await _sut.GetFilteredPaginatedAsync(2, lastIdFromFirstPage, user => user.Username.StartsWith("user"));
+        var secondPage = await _sut.GetPaginatedAsync(2, lastIdFromFirstPage, user => user.Username.StartsWith("user"));
 
         // Assert
         Assert.Equal(2, firstPage.Count());

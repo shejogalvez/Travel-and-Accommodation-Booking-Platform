@@ -1,8 +1,8 @@
 using System.Linq.Expressions;
 using Backend.Db.Models;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Logging;
 using Backend.Db.Utils;
+using Backend.Db.Utils.Extensions;
 
 namespace Backend.Db.Repository;
 
@@ -16,16 +16,32 @@ public class Repository<T>(
     {
         return await _dbSet.ToListAsync();
     }
-
-    public async Task<List<T>> GetFilteredAsync(params IEnumerable<Expression<Func<T, bool>>> filters)
+    
+    public Task<T?> FirstOrDefaultAsync(Expression<Func<T, bool>> expression)
     {
-        return await _dbSet.FilterBy(filters).ToListAsync();
+        return _dbSet.FirstOrDefaultAsync(expression);
     }
 
-    public async Task<List<T>> GetFilteredPaginatedAsync(int count, int lastId, params IEnumerable<Expression<Func<T, bool>>> filters)
+    public async Task<List<T>> GetAsync(
+        Expression<Func<T, bool>>? filter = null,
+        Func<IQueryable<T>, IOrderedQueryable<T>>? orderBy = null,
+        string includeProperties = "")
+    {
+        return await _dbSet.FilterBy(filter)
+            .ApplyOrder(orderBy)
+            .IncludeProperties(includeProperties)
+            .ToListAsync();
+    }
+
+    public async Task<List<T>> GetPaginatedAsync(int count, int lastId, 
+        Expression<Func<T, bool>>? filter = null,
+        Func<IQueryable<T>, IOrderedQueryable<T>>? orderBy = null,
+        string includeProperties = "")
     {
         var nextPage = await _dbSet
-            .FilterBy(filters)
+            .FilterBy(filter)
+            .ApplyOrder(orderBy)
+            .IncludeProperties(includeProperties)
             .GetPaginated(count, lastId)
             .ToListAsync();
             
@@ -64,38 +80,5 @@ public class Repository<T>(
             var error = Error.Failure(500, $"An unexpected error ocurred when saving changes, Error: {e.Message}");
             return Result.Failure(error);
         }
-    }
-}
-
-public static class RepositoryExtensionMethods
-{
-    
-
-    public static IQueryable<T> FilterBy<T>(this IQueryable<T> dbSet, params IEnumerable<Expression<Func<T, bool>>> filters)
-    {
-        IQueryable<T> filteredDbSet = dbSet;
-        foreach (var filter in filters)
-        {
-            filteredDbSet = filteredDbSet.Where(filter);
-        }
-        return filteredDbSet;
-    }
-
-    public static IQueryable<T> GetPaginated<T>(this IQueryable<T> dbSet, int count, int lastId) where T : BaseEntity
-    {
-        var nextPage = dbSet
-            .OrderBy(b => b.Id)
-            .Where(b => b.Id > lastId)
-            .Take(count);
-        return nextPage;
-    }
-
-    public static IQueryable<TEntity> IncludeIf<TEntity, TProperty>(
-        this IQueryable<TEntity> source,
-        Expression<Func<TEntity, TProperty>> navigationPropertyPath,
-        bool condition)
-        where TEntity : class
-    {
-        return condition ? source.Include(navigationPropertyPath) : source;
     }
 }

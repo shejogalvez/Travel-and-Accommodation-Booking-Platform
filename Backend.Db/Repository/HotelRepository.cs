@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using Backend.Db.Models;
 using Backend.Db.Projections;
+using Backend.Db.Utils.Extensions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 
@@ -13,7 +14,7 @@ public class HotelRepository(
     public async Task<List<HotelWithDiscountedRoom>> GetHotelsWithDiscountedRoomsAsync(int maxCount = int.MaxValue)
     {
         var hotelsWithDiscounts = _context.Hotels
-            .Include(hotel => hotel.Rooms)
+            .Include(hotel => hotel.City)
             .Where(hotel => hotel.Rooms.Any(
                 room => room.DiscountPercentage > 0
             ))
