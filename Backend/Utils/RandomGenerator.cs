@@ -5,9 +5,15 @@ using System.Threading.Tasks;
 
 namespace Backend.Utils
 {
-    public class RandomGenerator
+    public interface IRandomGenerator
     {
-        private Random Instance { get; set; } = new ();
+        int NextInt(int minValue = 0, int maxValue = int.MaxValue);
+        int NextInt(int maxValue);
+    }
+
+    public class RandomGenerator : IRandomGenerator
+    {
+        private Random Instance { get; set; } = new();
 
         public int NextInt(int minValue = 0, int maxValue = int.MaxValue)
         {

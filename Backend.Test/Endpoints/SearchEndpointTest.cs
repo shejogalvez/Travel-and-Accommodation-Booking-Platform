@@ -9,6 +9,7 @@ using System.Net.Http.Json;
 using Moq;
 using Microsoft.Extensions.Logging;
 using Backend.Test.Repositories;
+using Backend.Utils;
 
 namespace Backend.Test.Endpointsd;
 
@@ -16,6 +17,8 @@ public sealed class SearchEndpointTest : BaseRepositoryTest<Hotel>
 {
     private readonly HotelRepository _repository;
     private readonly HotelEndpoints _controller;
+    private Mock<IRandomGenerator> _mockRandomGenerator = new ();
+    private IRandomGenerator Random => _mockRandomGenerator.Object;
 
     public SearchEndpointTest()
     {
@@ -288,5 +291,84 @@ public sealed class SearchEndpointTest : BaseRepositoryTest<Hotel>
         var result = response.Value;
         Assert.NotNull(result);
         Assert.True(result.Any());
+    }
+
+    [Fact]
+    public async Task SearchHotels_ReturnsCity()
+    {
+        // Arrange 
+        HotelSearchRequest request = new () { SearchInput = "Tokyo" };
+
+        // Act
+        var response = await _controller.SearchHotels(request);
+
+        // Assert
+        var result = response.Value;
+        Assert.NotNull(result);
+        Assert.NotEmpty(result);
+        var hotel = result.First();
+        Assert.Contains("Tokyo", hotel.Location);
+    }
+
+    [Fact]
+    public async Task FeaturedHotels_WithValidParameters_ReturnCorrectResult()
+    {
+        // Arrange
+        _mockRandomGenerator.Setup(x => x.NextInt(3, 5)).Returns(1).Verifiable();
+
+        // Act
+        var response = await _controller.FeaturedHotels(Random);
+
+        // Assert
+        _mockRandomGenerator.Verify();
+        var result = response.Value;
+        Assert.NotNull(result);
+        Assert.Single(result);
+        var hotel = result.First();
+        Assert.NotEqual(0, hotel.Id);
+        Assert.NotNull(hotel.Name);
+        Assert.NotNull(hotel.ThumbnailUrl);
+        Assert.NotNull(hotel.Location);
+        Assert.NotEqual(0, hotel.StarRating);
+        Assert.NotEqual(0, hotel.OriginalPrice);
+        Assert.NotEqual(0, hotel.DiscountedPrice);
+        Assert.Equal(200, hotel.OriginalPrice);
+    }
+
+    [Fact]
+    public async Task RecentlyVisitedHotels_WithValidParameters_ReturnCorrectResult()
+    {
+        // Arrange
+        _mockRandomGenerator.Setup(x => x.NextInt(3, 5)).Returns(5).Verifiable();
+        var userId = _context.Users.First().Id;
+
+        // Act
+        var response = await _controller.RecentlyVisitedHotels(Random, userId);
+
+        // Assert
+        _mockRandomGenerator.Verify();
+        var result = response.Value;
+        Assert.NotNull(result);
+        Assert.Equal(2, result.Count());
+        var hotel = result.FirstOrDefault(hotel => hotel.Name == "Grand Hotel NY");
+        Assert.NotNull(hotel);
+    }
+
+    [Fact]
+    public async Task MostVisitedHotels_WithValidParameters_ReturnCorrectResult()
+    {
+
+        // Act
+        var response = await _controller.TrendingHotels();
+
+        // Assert
+        _mockRandomGenerator.Verify();
+        var result = response.Value;
+        Assert.NotNull(result);
+        Assert.Equal(2, result.Count());
+        var hotel1 = result.FirstOrDefault(hotel => hotel.Name == "Grand Hotel NY");
+        Assert.NotNull(hotel1);
+        var hotel2 = result.FirstOrDefault(hotel => hotel.Name == "Luxury Paris");
+        Assert.NotNull(hotel2);
     }
 }

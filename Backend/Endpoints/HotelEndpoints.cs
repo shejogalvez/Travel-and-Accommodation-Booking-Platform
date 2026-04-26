@@ -30,7 +30,7 @@ public class HotelEndpoints(HotelRepository repository) : ControllerBase
     [HttpGet]
     [Route("recent/{userId}")]
     public async Task<Ok<IEnumerable<HotelResultPriceRangeDto>>> RecentlyVisitedHotels(
-        [FromServices] RandomGenerator random,
+        [FromServices] IRandomGenerator random,
         int userId)
     {
         var dbResult = await repository.GetLastVisitedHotelsByUserAsync(userId, maxCount: random.NextInt(minValue: 3, maxValue: 5));
@@ -50,7 +50,7 @@ public class HotelEndpoints(HotelRepository repository) : ControllerBase
     [HttpGet]
     [Route("/featured")]
     public async Task<Ok<IEnumerable<HotelResultDiscountDto>>> FeaturedHotels(
-        [FromServices] RandomGenerator random)
+        [FromServices] IRandomGenerator random)
     {
         var dbResult = await repository.GetHotelsWithDiscountedRoomsAsync(maxCount: random.NextInt(minValue: 3, maxValue: 5));
         var result = dbResult.Select(x => new HotelResultDiscountDto()
