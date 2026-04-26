@@ -79,7 +79,8 @@ namespace Backend.Db.Migrations
                         .HasColumnType("datetime2");
 
                     b.Property<decimal>("TotalPrice")
-                        .HasColumnType("decimal(18,2)");
+                        .HasPrecision(19, 2)
+                        .HasColumnType("decimal(19,2)");
 
                     b.Property<int>("UserId")
                         .HasColumnType("int");
@@ -106,7 +107,8 @@ namespace Backend.Db.Migrations
                         .HasColumnType("datetime2");
 
                     b.Property<decimal>("PricePerNight")
-                        .HasColumnType("decimal(18,2)");
+                        .HasPrecision(9, 2)
+                        .HasColumnType("decimal(9,2)");
 
                     b.Property<int>("RoomId")
                         .HasColumnType("int");
@@ -118,6 +120,40 @@ namespace Backend.Db.Migrations
                     b.HasIndex("RoomId");
 
                     b.ToTable("BookingItems");
+                });
+
+            modelBuilder.Entity("Backend.Db.Models.CartItem", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("CartId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<decimal>("Discount")
+                        .HasPrecision(9, 2)
+                        .HasColumnType("decimal(9,2)");
+
+                    b.Property<int>("RoomId")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("UnitPrice")
+                        .HasPrecision(9, 2)
+                        .HasColumnType("decimal(9,2)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CartId");
+
+                    b.HasIndex("RoomId");
+
+                    b.ToTable("CartItems");
                 });
 
             modelBuilder.Entity("Backend.Db.Models.City", b =>
@@ -140,7 +176,6 @@ namespace Backend.Db.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("PostOffice")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.HasKey("Id");
@@ -175,8 +210,12 @@ namespace Backend.Db.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("Owner")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<decimal>("StarRating")
-                        .HasColumnType("decimal(18,2)");
+                        .HasPrecision(9, 7)
+                        .HasColumnType("decimal(9,7)");
 
                     b.Property<string>("ThumbnailImage")
                         .HasColumnType("nvarchar(max)");
@@ -200,7 +239,6 @@ namespace Backend.Db.Migrations
                         .HasColumnType("datetime2");
 
                     b.Property<string>("Format")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<int?>("HotelId")
@@ -232,7 +270,6 @@ namespace Backend.Db.Migrations
                         .HasColumnType("datetime2");
 
                     b.Property<string>("Format")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<int?>("RoomId")
@@ -261,7 +298,6 @@ namespace Backend.Db.Migrations
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<string>("Comment")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<DateTime>("CreatedAt")
@@ -302,32 +338,68 @@ namespace Backend.Db.Migrations
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
 
+                    b.Property<string>("Description")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<decimal>("DiscountPercentage")
-                        .HasColumnType("decimal(18,2)");
+                        .HasPrecision(5, 4)
+                        .HasColumnType("decimal(5,4)");
 
                     b.Property<decimal>("DiscountedPrice")
                         .ValueGeneratedOnAddOrUpdate()
-                        .HasColumnType("decimal(18,2)")
+                        .HasPrecision(9, 2)
+                        .HasColumnType("decimal(9,2)")
                         .HasComputedColumnSql("[Price] * (1 - [DiscountPercentage])", false);
 
                     b.Property<int>("HotelId")
                         .HasColumnType("int");
-
-                    b.Property<bool>("IsAvailable")
-                        .HasColumnType("bit");
 
                     b.Property<string>("Number")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<decimal>("Price")
-                        .HasColumnType("decimal(18,2)");
+                        .HasPrecision(9, 2)
+                        .HasColumnType("decimal(9,2)");
 
                     b.HasKey("Id");
 
                     b.HasIndex("HotelId");
 
                     b.ToTable("Rooms");
+                });
+
+            modelBuilder.Entity("Backend.Db.Models.ShoppingCart", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CheckInDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("CheckOutDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("IsCheckedOut")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("ShoppingCarts");
                 });
 
             modelBuilder.Entity("Backend.Db.Models.User", b =>
@@ -412,6 +484,25 @@ namespace Backend.Db.Migrations
                     b.Navigation("Room");
                 });
 
+            modelBuilder.Entity("Backend.Db.Models.CartItem", b =>
+                {
+                    b.HasOne("Backend.Db.Models.ShoppingCart", "Cart")
+                        .WithMany("CartItems")
+                        .HasForeignKey("CartId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Backend.Db.Models.Room", "Room")
+                        .WithMany()
+                        .HasForeignKey("RoomId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Cart");
+
+                    b.Navigation("Room");
+                });
+
             modelBuilder.Entity("Backend.Db.Models.Hotel", b =>
                 {
                     b.HasOne("Backend.Db.Models.City", "City")
@@ -467,6 +558,17 @@ namespace Backend.Db.Migrations
                     b.Navigation("Hotel");
                 });
 
+            modelBuilder.Entity("Backend.Db.Models.ShoppingCart", b =>
+                {
+                    b.HasOne("Backend.Db.Models.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("Backend.Db.Models.Booking", b =>
                 {
                     b.Navigation("BookingItems");
@@ -491,6 +593,11 @@ namespace Backend.Db.Migrations
                     b.Navigation("BookingItems");
 
                     b.Navigation("Images");
+                });
+
+            modelBuilder.Entity("Backend.Db.Models.ShoppingCart", b =>
+                {
+                    b.Navigation("CartItems");
                 });
 
             modelBuilder.Entity("Backend.Db.Models.User", b =>
