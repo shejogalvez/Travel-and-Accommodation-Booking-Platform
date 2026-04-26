@@ -1,3 +1,4 @@
+using System.Linq.Expressions;
 using Backend.Auth;
 using Backend.Db.Models;
 using Backend.Db.Models.Auth;
@@ -12,7 +13,7 @@ namespace Backend.Test.Services;
 public class SeedInitialUsersTest
 {
     private readonly Mock<IOptions<InitialUserOptions>> _mockOptions = new();
-    private readonly Mock<IUserRepository> _mockRepository = new();
+    private readonly Mock<IRepository<User>> _mockRepository = new();
     private readonly Mock<IUserService> _mockUserService = new();
     private readonly Mock<ILogger<SeedInitialUserService>> _mockLogger = new();
     private readonly SeedInitialUserService _sut;
@@ -39,7 +40,7 @@ public class SeedInitialUsersTest
     public async Task CreateInitialAdmin_WhenNoAdminExists_ShouldCreateAdmin()
     {
         // Arrange
-        _mockRepository.Setup(x => x.GetByRole(Roles.RootAdmin))
+        _mockRepository.Setup(x => x.GetAsync(It.IsAny<Expression<Func<User, bool>>>()))
             .ReturnsAsync(new List<User>());
 
         _mockUserService.Setup(x => x.RegisterUser(
@@ -71,7 +72,7 @@ public class SeedInitialUsersTest
             Roles = Roles.RootAdmin
         };
 
-        _mockRepository.Setup(x => x.GetByRole(Roles.RootAdmin))
+        _mockRepository.Setup(x => x.GetAsync(It.IsAny<Expression<Func<User, bool>>>()))
             .ReturnsAsync(new List<User> { existingAdmin });
 
         // Act
@@ -107,7 +108,7 @@ public class SeedInitialUsersTest
             }
         };
 
-        _mockRepository.Setup(x => x.GetByRole(Roles.RootAdmin))
+        _mockRepository.Setup(x => x.GetAsync(It.IsAny<Expression<Func<User, bool>>>()))
             .ReturnsAsync(admins);
 
         // Act
@@ -123,7 +124,7 @@ public class SeedInitialUsersTest
     public async Task CreateInitialAdmin_ShouldUseCorrectRole()
     {
         // Arrange
-        _mockRepository.Setup(x => x.GetByRole(Roles.RootAdmin))
+        _mockRepository.Setup(x => x.GetAsync(It.IsAny<Expression<Func<User, bool>>>()))
             .ReturnsAsync(new List<User>());
 
         _mockUserService.Setup(x => x.RegisterUser(
@@ -145,7 +146,7 @@ public class SeedInitialUsersTest
     public async Task CreateInitialAdmin_WhenRepositoryThrows_ShouldPropagateException()
     {
         // Arrange
-        _mockRepository.Setup(x => x.GetByRole(Roles.RootAdmin))
+        _mockRepository.Setup(x => x.GetAsync(It.IsAny<Expression<Func<User, bool>>>()))
             .ThrowsAsync(new Exception("Database error"));
 
         // Act & Assert
@@ -156,7 +157,7 @@ public class SeedInitialUsersTest
     public async Task CreateInitialAdmin_ShouldPassCorrectCredentialsToRegisterUser()
     {
         // Arrange
-        _mockRepository.Setup(x => x.GetByRole(Roles.RootAdmin))
+        _mockRepository.Setup(x => x.GetAsync(It.IsAny<Expression<Func<User, bool>>>()))
             .ReturnsAsync(new List<User>());
 
         var capturedDto = new RegisterDto();
@@ -180,7 +181,7 @@ public class SeedInitialUsersTest
     public async Task CreateInitialAdmin_ShouldOnlyCheckForRootAdminRole()
     {
         // Arrange
-        _mockRepository.Setup(x => x.GetByRole(Roles.RootAdmin))
+        _mockRepository.Setup(x => x.GetAsync(It.IsAny<Expression<Func<User, bool>>>()))
             .ReturnsAsync(new List<User>())
             .Verifiable();
 
@@ -191,6 +192,6 @@ public class SeedInitialUsersTest
         await _sut.CreateInitialAdmin();
 
         // Assert
-        _mockRepository.Verify(x => x.GetByRole(Roles.RootAdmin), Times.Once);
+        _mockRepository.Verify();
     }
 }

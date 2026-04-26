@@ -14,7 +14,7 @@ public interface IUserService
     Task<User> RegisterUser(RegisterDto user, Roles roles = Roles.User);
 }
 
-public class UserService(IUserRepository repository, IPasswordHasher<User> passwordHasher) : IUserService
+public class UserService(IRepository<User> repository, IPasswordHasher<User> passwordHasher) : IUserService
 {
     public async Task<User> RegisterUser(RegisterDto user, Roles roles = Roles.User)
     {

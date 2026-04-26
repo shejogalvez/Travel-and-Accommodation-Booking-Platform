@@ -5,23 +5,15 @@ using Microsoft.Extensions.Logging;
 
 namespace Backend.Db.Repository;
 
-public interface IUserRepository : IRepository<User>
+public static class RepositoryUserExtensions
 {
-    Task<List<User>> GetByRole(Roles roles);
-    Task<User?> GetByUsername(string username);
-}
-
-public class UserRepository(
-    TravelAndBookingDbContext context)
-    : Repository<User>(context), IUserRepository
-{
-    public async Task<User?> GetByUsername(string username)
+    public static async Task<User?> GetByUsername(this IRepository<User> repository, string username)
     {
-        return await _context.Users.FirstOrDefaultAsync(x => x.Username == username);
+        return await repository.FirstOrDefaultAsync(x => x.Username == username);
     }
 
-    public async Task<List<User>> GetByRole(Roles roles)
+    public static async Task<List<User>> GetByRole(this IRepository<User> repository, Roles roles)
     {
-        return await _context.Users.Where(x => (x.Roles & roles) == roles).ToListAsync();
+        return await repository.GetAsync(filter: x => (x.Roles & roles) == roles);
     }
 }

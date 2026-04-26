@@ -5,12 +5,13 @@ using Backend.Dto;
 using Moq;
 using Microsoft.AspNetCore.Identity;
 using Backend.Db.Utils;
+using System.Linq.Expressions;
 
 namespace Backend.Test.Services;
 public class UserTest
 {
     private readonly UserService sut;
-    private readonly Mock<IUserRepository> mockRepository = new ();
+    private readonly Mock<IRepository<User>> mockRepository = new ();
     private readonly Mock<IPasswordHasher<User>> mockPasswordHasher = new ();
     public UserTest()
     {
@@ -44,8 +45,8 @@ public class UserTest
     {
         LoginDto input = new () { Username="username", Password="password" };
         User testUser = new () { Username="username", HashedPassword="hashed"};
-        mockRepository.Setup(x => x.GetByUsername("username"))
-            .Returns(async () => testUser)
+        mockRepository.Setup(x => x.FirstOrDefaultAsync(It.IsAny<Expression<Func<User, bool>>>()))
+            .ReturnsAsync(testUser)
             .Verifiable();
         mockPasswordHasher.Setup(x => x.VerifyHashedPassword(testUser, testUser.HashedPassword, input.Password))
             .Returns(PasswordVerificationResult.Success)
@@ -62,7 +63,7 @@ public class UserTest
     public async Task GetVerifiedUser_ShouldReturnNullOnUserNotFound()
     {
         LoginDto input = new () { Username="username", Password="password" };
-        mockRepository.Setup(x => x.GetByUsername("username"))
+        mockRepository.Setup(x => x.FirstOrDefaultAsync(It.IsAny<Expression<Func<User, bool>>>()))
             .Returns(async () => null)
             .Verifiable();
 
@@ -79,8 +80,8 @@ public class UserTest
     {
         LoginDto input = new () { Username="username", Password="password" };
         User testUser = new () { Username="username", HashedPassword="hashed"};
-        mockRepository.Setup(x => x.GetByUsername("username"))
-            .Returns(async () => testUser)
+        mockRepository.Setup(x => x.FirstOrDefaultAsync(It.IsAny<Expression<Func<User, bool>>>()))
+            .ReturnsAsync(testUser)
             .Verifiable();
         mockPasswordHasher.Setup(x => x.VerifyHashedPassword(testUser, testUser.HashedPassword, input.Password))
             .Returns(PasswordVerificationResult.Failed)

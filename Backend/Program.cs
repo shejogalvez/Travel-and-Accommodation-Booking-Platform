@@ -34,7 +34,6 @@ builder.Services.AddDbContext<TravelAndBookingDbContext>(options =>
     options.UseSqlServer(ConnectionString);
 });
 
-builder.Services.AddScoped<IUserRepository, UserRepository>();
 builder.Services.AddScoped<IPasswordHasher<User>, PasswordHasher<User>>();
 builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddScoped<IJwtTokenGenerator, JwtTokenGenerator>();

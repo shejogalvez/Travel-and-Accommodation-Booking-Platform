@@ -11,11 +11,11 @@ namespace Backend.Test.Repositories;
 
 public class UserRepositoryTest : BaseRepositoryTest<User>
 {
-    private readonly UserRepository _sut;
+    private readonly Repository<User> _sut;
 
     public UserRepositoryTest()
     {
-        _sut = new UserRepository(_context);
+        _sut = new Repository<User>(_context);
     }
 
     [Fact]
