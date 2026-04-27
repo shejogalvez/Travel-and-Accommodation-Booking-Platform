@@ -7,9 +7,9 @@ namespace Backend.Db.Repository;
 
 public static class RepositoryUserExtensions
 {
-    public static async Task<User?> GetByUsername(this IRepository<User> repository, string username)
+    public static async Task<User?> GetByUsernameOrEmail(this IRepository<User> repository, string input)
     {
-        return await repository.FirstOrDefaultAsync(x => x.Username == username);
+        return await repository.FirstOrDefaultAsync(x => x.Username == input || x.Email == input);
     }
 
     public static async Task<List<User>> GetByRole(this IRepository<User> repository, Roles roles)

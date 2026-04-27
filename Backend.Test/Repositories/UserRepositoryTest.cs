@@ -33,7 +33,7 @@ public class UserRepositoryTest : BaseRepositoryTest<User>
         await _sut.SaveAsync();
 
         // Act
-        var retrievedUser = await _sut.GetByUsername("testuser");
+        var retrievedUser = await _sut.GetByUsernameOrEmail("testuser");
 
         // Assert
         Assert.NotNull(retrievedUser);
@@ -45,7 +45,7 @@ public class UserRepositoryTest : BaseRepositoryTest<User>
     public async Task GetByUsername_WithNonExistentUsername_ShouldReturnNull()
     {
         // Act
-        var retrievedUser = await _sut.GetByUsername("nonexistent");
+        var retrievedUser = await _sut.GetByUsernameOrEmail("nonexistent");
 
         // Assert
         Assert.Null(retrievedUser);
@@ -63,7 +63,7 @@ public class UserRepositoryTest : BaseRepositoryTest<User>
         await _sut.SaveAsync();
 
         // Act
-        var retrievedUser = await _sut.GetByUsername("testuser");
+        var retrievedUser = await _sut.GetByUsernameOrEmail("testuser");
 
         // Assert
         Assert.NotNull(retrievedUser);
@@ -245,8 +245,8 @@ public class UserRepositoryTest : BaseRepositoryTest<User>
         await _sut.SaveAsync();
 
         // Act
-        var resultCorrectCase = await _sut.GetByUsername("TestUser");
-        var resultDifferentCase = await _sut.GetByUsername("testuser");
+        var resultCorrectCase = await _sut.GetByUsernameOrEmail("TestUser");
+        var resultDifferentCase = await _sut.GetByUsernameOrEmail("testuser");
 
         // Assert
         Assert.NotNull(resultCorrectCase);

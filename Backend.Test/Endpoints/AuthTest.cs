@@ -16,12 +16,18 @@ public class AuthTest
 
     private Mock<IUserService> _mockUserService = new ();
     private Mock<IJwtTokenGenerator> _mockTokenGenerator = new ();
-    private readonly AuthEndpoints controller = new ();
+    private readonly AuthEndpoints controller;
+
+    public AuthTest()
+    {
+        controller = new (_mockUserService.Object);
+    }
 
     [Fact]
     public async Task LoginSuccessTest()
     {
         // Arrange
+        var validator = MockValidation.GetPassingValidator<LoginDto>();
         _mockUserService.Setup(x => x.GetVerifiedUser(It.IsAny<LoginDto>()))
             .Returns(async () => new User());
         _mockTokenGenerator.Setup(x => x.GenerateToken(It.IsAny<User>()))
@@ -29,12 +35,10 @@ public class AuthTest
         LoginDto loginInput = new () { Username = "test", Password = "test" };
 
         // Act
-        var result = await controller.LoginUser(_mockTokenGenerator.Object, _mockUserService.Object, loginInput);
+        var result = await controller.LoginUser(_mockTokenGenerator.Object, validator, loginInput);
 
         // Assert
-        Assert.IsType<Results<Ok<JwtTokenResponse>, UnauthorizedHttpResult>>(result);
-
-        var jwtResult = (Ok<JwtTokenResponse>) result.Result;
+        var jwtResult = Assert.IsType<Ok<JwtTokenResponse>>(result.Result);
 
         Assert.NotNull(jwtResult);
     }
@@ -43,17 +47,15 @@ public class AuthTest
     public async Task LoginFailTest()
     {
         // Arrange
-        var service = _mockUserService.Object;
+        var validator = MockValidation.GetPassingValidator<LoginDto>();
         var tokenGenerator = _mockTokenGenerator.Object;
         LoginDto loginInput = new () { Username = "badTest", Password = "badTest" };
 
         // Act
-        var result = await controller.LoginUser(tokenGenerator, service, loginInput);
+        var result = await controller.LoginUser(tokenGenerator, validator, loginInput);
 
         // Assert
-        Assert.IsType<Results<Ok<JwtTokenResponse>, UnauthorizedHttpResult>>(result);
-
-        var unauthorizedResult = (UnauthorizedHttpResult) result.Result;
+        var unauthorizedResult = Assert.IsType<UnauthorizedHttpResult>(result.Result);
 
         Assert.NotNull(unauthorizedResult);
     }
@@ -63,12 +65,11 @@ public class AuthTest
     {
         // Arrange
         _mockUserService.Setup(x => x.RegisterUser(It.IsAny<RegisterDto>())).Returns(async () => new User());
-        var service = _mockUserService.Object;
         RegisterDto registerInput = new () { Email = "test", Password = "test", Username = "test" };
         IValidator<RegisterDto> validator = MockValidation.GetPassingValidator<RegisterDto>();
 
         // Act
-        var result = await controller.RegisterUser(service, registerInput, validator);
+        var result = await controller.RegisterUser(registerInput, validator);
 
         // Assert
         Assert.IsType<Created<User>>(result.Result);
@@ -79,12 +80,11 @@ public class AuthTest
     public async Task RegisterUserFail()
     {
         // Arrange
-        var service = _mockUserService.Object;
         RegisterDto registerInput = new () { Email = "test", Password = "test", Username = "test" };
         IValidator<RegisterDto> validator = MockValidation.GetFailingValidator<RegisterDto>();
 
         // Act
-        var result = await controller.RegisterUser(service, registerInput, validator);
+        var result = await controller.RegisterUser(registerInput, validator);
 
         // Assert
         Assert.IsType<ProblemHttpResult>(result.Result, false);

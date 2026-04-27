@@ -30,7 +30,7 @@ public class UserService(IRepository<User> repository, IPasswordHasher<User> pas
 
     public async Task<User?> GetVerifiedUser(LoginDto user)
     {
-        User? dbUser = await repository.GetByUsername(user.Username);
+        User? dbUser = await repository.GetByUsernameOrEmail(user.Username);
         if (dbUser is null) return null;
 
         var result = passwordHasher.VerifyHashedPassword(dbUser, dbUser.HashedPassword, user.Password);
