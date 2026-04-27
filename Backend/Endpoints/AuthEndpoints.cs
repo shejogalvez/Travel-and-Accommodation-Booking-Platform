@@ -8,29 +8,22 @@ using Backend.Db.Models;
 
 namespace Backend.Endpoints
 {
-    public static class AuthEndpoints
+    [Route("~/")]
+    public class AuthEndpoints(IUserService userService) : ControllerBase
     {
-        public static RouteGroupBuilder MapAuthEndpoints(this RouteGroupBuilder group, bool IsDevelopment)
-        {
-            group.MapPost("/login", LoginUser);
-            group.MapPost("/register", RegisterUser);
-
-            if (IsDevelopment)
-            {
-                group.MapGet("/test-auth", TestAuthentication);
-
-                group.MapGet("/test-admin", TestIsAdminRole);
-            }
-
-            return group;
-
-        }
-
-        public static async Task<Results<Ok<JwtTokenResponse>, UnauthorizedHttpResult>> LoginUser(
+        [HttpPost]
+        [AllowAnonymous]
+        [Route("login")]
+        public async Task<Results<Ok<JwtTokenResponse>, UnauthorizedHttpResult, ProblemHttpResult>> LoginUser(
             [FromServices] IJwtTokenGenerator jwtTokenGenerator,
-            [FromServices] IUserService userService,
-            LoginDto user)
+            [FromServices] IValidator<LoginDto> validator,
+            [FromBody] LoginDto user)
         {
+            var validationResult = validator.Validate(user);
+            if (!validationResult.IsValid)
+            {
+                return TypedResults.Problem(new HttpValidationProblemDetails(validationResult.ToDictionary()));
+            }
             var dbUser = await userService.GetVerifiedUser(user);
             if (dbUser is null)
                 return TypedResults.Unauthorized();
@@ -38,10 +31,12 @@ namespace Backend.Endpoints
             return TypedResults.Ok(new JwtTokenResponse() { AccessToken = token });
         }
 
-        public static async Task<Results<ProblemHttpResult, Created<User>>> RegisterUser(
-            [FromServices] IUserService userService,
-            RegisterDto user,
-            IValidator<RegisterDto> validator)
+        [HttpPost]
+        [AllowAnonymous]
+        [Route("register")]
+        public async Task<Results<ProblemHttpResult, Created<User>>> RegisterUser(
+            [FromBody] RegisterDto user,
+            [FromServices] IValidator<RegisterDto> validator)
         {
             var validationResult = validator.Validate(user);
             if (!validationResult.IsValid)
@@ -56,8 +51,12 @@ namespace Backend.Endpoints
         }
 
         [Authorize]
-        public static async Task<string> TestAuthentication() => "Is authenticated";
-        [Authorize]
-        public static async Task<string> TestIsAdminRole() => "Is admin";
+        [HttpGet]
+        [Route("test-auth")]
+        public async Task<string> TestAuthentication() => "Is authenticated";
+        [Authorize(Policy = "IsAdminUser")]
+        [HttpGet]
+        [Route("test-admin")]
+        public async Task<string> TestIsAdminRole() => "Is admin";
     }
 }

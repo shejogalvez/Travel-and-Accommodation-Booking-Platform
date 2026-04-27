@@ -2,12 +2,14 @@ using Backend.Db.Models;
 using Backend.Db.Repository;
 using Backend.Dto;
 using Backend.Utils;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Backend.Endpoints;
 
-[Route("hotel")]
+[Route("api/hotel")]
+[Authorize]
 public class HotelEndpoints(HotelRepository repository) : ControllerBase
 {
     

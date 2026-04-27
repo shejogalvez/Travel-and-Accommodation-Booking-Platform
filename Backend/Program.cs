@@ -67,9 +67,6 @@ app.UseHttpsRedirection();
 app.UseAuthentication();
 app.UseAuthorization();
 
-app.MapGroup("").MapAuthEndpoints(app.Environment.IsDevelopment());
-
-var apiGroup = app.MapGroup("/api").RequireAuthorization(); 
-apiGroup.MapControllers();
+app.MapControllers();
 
 app.Run();

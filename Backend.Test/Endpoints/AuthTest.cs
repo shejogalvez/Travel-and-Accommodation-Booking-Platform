@@ -16,6 +16,7 @@ public class AuthTest
 
     private Mock<IUserService> _mockUserService = new ();
     private Mock<IJwtTokenGenerator> _mockTokenGenerator = new ();
+    private readonly AuthEndpoints controller = new ();
 
     [Fact]
     public async Task LoginSuccessTest()
@@ -28,7 +29,7 @@ public class AuthTest
         LoginDto loginInput = new () { Username = "test", Password = "test" };
 
         // Act
-        var result = await AuthEndpoints.LoginUser(_mockTokenGenerator.Object, _mockUserService.Object, loginInput);
+        var result = await controller.LoginUser(_mockTokenGenerator.Object, _mockUserService.Object, loginInput);
 
         // Assert
         Assert.IsType<Results<Ok<JwtTokenResponse>, UnauthorizedHttpResult>>(result);
@@ -47,7 +48,7 @@ public class AuthTest
         LoginDto loginInput = new () { Username = "badTest", Password = "badTest" };
 
         // Act
-        var result = await AuthEndpoints.LoginUser(tokenGenerator, service, loginInput);
+        var result = await controller.LoginUser(tokenGenerator, service, loginInput);
 
         // Assert
         Assert.IsType<Results<Ok<JwtTokenResponse>, UnauthorizedHttpResult>>(result);
@@ -67,7 +68,7 @@ public class AuthTest
         IValidator<RegisterDto> validator = MockValidation.GetPassingValidator<RegisterDto>();
 
         // Act
-        var result = await AuthEndpoints.RegisterUser(service, registerInput, validator);
+        var result = await controller.RegisterUser(service, registerInput, validator);
 
         // Assert
         Assert.IsType<Created<User>>(result.Result);
@@ -83,7 +84,7 @@ public class AuthTest
         IValidator<RegisterDto> validator = MockValidation.GetFailingValidator<RegisterDto>();
 
         // Act
-        var result = await AuthEndpoints.RegisterUser(service, registerInput, validator);
+        var result = await controller.RegisterUser(service, registerInput, validator);
 
         // Assert
         Assert.IsType<ProblemHttpResult>(result.Result, false);
