@@ -24,7 +24,7 @@ public class JwtTokenGenerator(IConfiguration configuration) : IJwtTokenGenerato
         {
             Claims = new Dictionary<string, object>
             {
-                { JwtRegisteredClaimNames.Sub, user.Username },
+                { JwtRegisteredClaimNames.Sub, user.Id },
                 { "roles", user.Roles.ToList() },
             },
             SigningCredentials = new SigningCredentials(

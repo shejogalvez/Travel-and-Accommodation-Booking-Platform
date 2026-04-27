@@ -49,14 +49,14 @@ public class JwtTokenGeneratorTest
     }
 
     [Fact]
-    public void GenerateToken_ShouldContainUsernameInSubject()
+    public void GenerateToken_ShouldContainUserIdInSubject()
     {
         // Arrange
-        var testUsername = "testuser";
+        var testId = 1;
         var user = new User()
         {
-            Id = 1,
-            Username = testUsername,
+            Id = testId,
+            Username = "testuser",
             Email = "test@example.com",
             HashedPassword = "hashedpassword",
             Roles = Roles.User
@@ -70,7 +70,7 @@ public class JwtTokenGeneratorTest
         // Assert
         var subClaim = jwtToken.Claims.FirstOrDefault(x => x.Type == JwtRegisteredClaimNames.Sub);
         Assert.NotNull(subClaim);
-        Assert.Equal(testUsername, subClaim.Value);
+        Assert.Equal(testId.ToString(), subClaim.Value);
     }
 
     [Fact]
