@@ -43,27 +43,3 @@ public class SeedInitialUserService(
         logger.LogInformation("RootAdmin was created");
     }
 }
-
-public static class SeedInitialUserHelper
-{
-    public static async void SeedInitialUsers(this IHost app)
-    {
-        try
-        {
-            using var scope = app.Services.CreateScope();
-            var sp = scope.ServiceProvider;
-            var seedService = sp.GetService<SeedInitialUserService>();
-            if (seedService is not null)
-            {
-                await seedService.CreateInitialAdmin();
-            }
-        }
-        catch(Exception ex)
-        {
-            var logger = app.Services.GetRequiredService<ILogger<Program>>();
-            logger.LogError(ex, "An error occurred while seeding User data.");
-
-        }
-        
-    }
-}

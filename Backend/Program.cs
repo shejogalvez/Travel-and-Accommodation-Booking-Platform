@@ -8,6 +8,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Backend.Endpoints;
 using Microsoft.AspNetCore.Identity;
+using Backend.Utils.Extensions;
 using Backend.Utils;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -54,12 +55,15 @@ builder.Services.Configure<InitialUserOptions>(builder.Configuration.GetSection(
 builder.Services.AddControllers();
 var app = builder.Build();
 
-app.SeedInitialUsers();
+// initialize DB
+await app.ApplyMigrations();
+await app.SeedInitialUsers();
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
     app.UseOpenApi();
+    await app.UseDbSeeding();
 }
 
 app.UseHttpsRedirection();
