@@ -14,6 +14,8 @@ using FluentValidation;
 using Backend.Test.Helpers;
 using System.ComponentModel.Design;
 using Microsoft.EntityFrameworkCore;
+using Backend.Db;
+using Backend.Db.Utils;
 
 namespace Backend.Test.Endpoints;
 
@@ -281,5 +283,134 @@ public sealed class ShoppingCartEndpointsTest : BaseRepositoryTest<ShoppingCart>
         // Assert
         var okResult = Assert.IsType<NotFound<ErrorDetail>>(response);
         Assert.NotNull(okResult);
+    }
+
+    [Fact]
+    public async Task SubmitShoppingCart_WithValidCart_ReturnsOkWithBooking()
+    {
+        // Arrange
+        var userId = 1;
+        var controller = CreateControllerWithUser(userId);
+        var mockBookingService = new Mock<IBookingService>();
+        var expectedBooking = new Booking { ConfirmationNumber = Guid.NewGuid().ToString(), UserId = userId };
+        
+        mockBookingService
+            .Setup(s => s.CreateBooking(It.IsAny<ShoppingCart>()))
+            .ReturnsAsync(Result<Booking>.Success(expectedBooking));
+
+        // Act
+        var response = await controller.SubmitShoppingCart(mockBookingService.Object);
+
+        // Assert
+        var okResult = Assert.IsType<Ok<Booking>>(response);
+        Assert.NotNull(okResult);
+        Assert.NotNull(okResult.Value);
+        Assert.Equal(expectedBooking.ConfirmationNumber, okResult.Value.ConfirmationNumber);
+    }
+
+    [Fact]
+    public async Task SubmitShoppingCart_WithCartNotFound_ReturnsNotFound()
+    {
+        // Arrange
+        var userId = 999; // Non-existent user with no cart
+        var controller = CreateControllerWithUser(userId);
+        var mockBookingService = new Mock<IBookingService>();
+
+        // Act
+        var response = await controller.SubmitShoppingCart(mockBookingService.Object);
+
+        // Assert
+        var notFoundResult = Assert.IsType<NotFound<ErrorDetail>>(response);
+        Assert.NotNull(notFoundResult);
+        Assert.NotNull(notFoundResult.Value);
+        Assert.Contains("Cart not found", notFoundResult.Value.Error);
+    }
+
+    [Fact]
+    public async Task SubmitShoppingCart_WithRoomNotFound_ReturnsNotFound()
+    {
+        // Arrange
+        var userId = 1;
+        var controller = CreateControllerWithUser(userId);
+        var mockBookingService = new Mock<IBookingService>();
+        
+        // Simulate a NotFound error from booking service (room not found)
+        mockBookingService
+            .Setup(s => s.CreateBooking(It.IsAny<ShoppingCart>()))
+            .ReturnsAsync(Result<Booking>.Failure(Error.NotFound("Room not found")));
+
+        // Act
+        var response = await controller.SubmitShoppingCart(mockBookingService.Object);
+
+        // Assert
+        var notFoundResult = Assert.IsType<NotFound<ErrorDetail>>(response);
+        Assert.NotNull(notFoundResult);
+        Assert.NotNull(notFoundResult.Value);
+    }
+
+    [Fact]
+    public async Task SubmitShoppingCart_WithRoomAlreadyBooked_ReturnsConflict()
+    {
+        // Arrange
+        var userId = 1;
+        var controller = CreateControllerWithUser(userId);
+        var mockBookingService = new Mock<IBookingService>();
+        
+        // Simulate a Conflict error from booking service (room already booked)
+        mockBookingService
+            .Setup(s => s.CreateBooking(It.IsAny<ShoppingCart>()))
+            .ReturnsAsync(Result<Booking>.Failure(Error.Conflict("This room is already booked in the selected time period")));
+
+        // Act
+        var response = await controller.SubmitShoppingCart(mockBookingService.Object);
+
+        // Assert
+        var conflictResult = Assert.IsType<Conflict<ErrorDetail>>(response);
+        Assert.NotNull(conflictResult);
+        Assert.NotNull(conflictResult.Value);
+    }
+
+    [Fact]
+    public async Task SubmitShoppingCart_WithUnauthorizedUser_ReturnsUnauthorized()
+    {
+        // Arrange - This would only happen internally in CompleteBuying
+        // if the cart's userId doesn't match the actual userId
+        // For this test, we simulate by having a user with a cart but different ID
+        var userId = 1;
+        var controller = CreateControllerWithUser(userId);
+        var mockBookingService = new Mock<IBookingService>();
+        
+        // Simulate an Unauthorized error
+        mockBookingService
+            .Setup(s => s.CreateBooking(It.IsAny<ShoppingCart>()))
+            .ReturnsAsync(Result<Booking>.Failure(Error.Unauthorized("User not authorized for this action")));
+
+        // Act
+        var response = await controller.SubmitShoppingCart(mockBookingService.Object);
+
+        // Assert
+        var unauthorizedResult = Assert.IsType<UnauthorizedHttpResult>(response);
+        Assert.NotNull(unauthorizedResult);
+    }
+
+    [Fact]
+    public async Task SubmitShoppingCart_WithGenericError_ReturnsInternalServerError()
+    {
+        // Arrange
+        var userId = 1;
+        var controller = CreateControllerWithUser(userId);
+        var mockBookingService = new Mock<IBookingService>();
+        
+        // Simulate a generic/unexpected error (not specifically NotFound, Conflict, Unauthorized, or ValidationError)
+        mockBookingService
+            .Setup(s => s.CreateBooking(It.IsAny<ShoppingCart>()))
+            .ReturnsAsync(Error.Failure(500, "Unexpected error occurred"));
+
+        // Act
+        var response = await controller.SubmitShoppingCart(mockBookingService.Object);
+
+        // Assert
+        var internalServerErrorResult = Assert.IsType<InternalServerError<ErrorDetail>>(response);
+        Assert.NotNull(internalServerErrorResult);
     }
 }

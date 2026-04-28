@@ -57,7 +57,7 @@ builder.Services.Configure<InitialUserOptions>(builder.Configuration.GetSection(
 
 builder.Services.AddControllers();
 builder.Services.AddScoped<ShoppingCartService>();
-builder.Services.AddScoped<BookingService>();
+builder.Services.AddScoped<IBookingService, BookingService>();
 builder.Services.ConfigureHttpJsonOptions(opt =>
     opt.SerializerOptions.ReferenceHandler = ReferenceHandler.IgnoreCycles);
 

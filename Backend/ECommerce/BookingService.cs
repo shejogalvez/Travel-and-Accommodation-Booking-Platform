@@ -5,7 +5,13 @@ using Backend.Db.Utils;
 using Backend.Dto;
 
 namespace Backend.ECommerce;
-public class BookingService(IUnitOfWork unitOfWork)
+
+public interface IBookingService
+{
+    Task<Result<Booking>> CreateBooking(ShoppingCart cart);
+}
+
+public class BookingService(IUnitOfWork unitOfWork) : IBookingService
 {
     public async Task<Result<Booking>> CreateBooking(ShoppingCart cart)
     {
@@ -38,7 +44,7 @@ public class BookingService(IUnitOfWork unitOfWork)
         {
             return Error.NotFound($"Rooms with id's: [{string.Join(", ", notFoundRoomIds)}] were not found");
         }
-        
+
         await unitOfWork.BeginTransaction(System.Data.IsolationLevel.RepeatableRead);
         foreach (var bi in bookingItems)
         {
@@ -58,7 +64,7 @@ public class BookingService(IUnitOfWork unitOfWork)
         await bookingRepository.AddAsync(booking);
 
         var saveResult = await unitOfWork.CommitTransaction();
-        
+
         return saveResult
             .ToResult(booking);
     }

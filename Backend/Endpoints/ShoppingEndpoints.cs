@@ -104,7 +104,7 @@ public class ShoppingCartController(ShoppingCartService cartService) : Controlle
     [HttpPost]
     [Route("submit")]
     public async Task<IResult> SubmitShoppingCart(
-        [FromServices] BookingService bookingService)
+        [FromServices] IBookingService bookingService)
     {
         var userId = User.GetLoggedInUserId();
         var result = await cartService.CompleteBuying(userId, bookingService);

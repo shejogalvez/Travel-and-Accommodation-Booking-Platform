@@ -98,7 +98,7 @@ public class ShoppingCartService(IRepository<ShoppingCart> repository)
 
     public async Task<Result<Booking>> CompleteBuying(
         int userId,
-        BookingService bookingService) // shouldn't be passed here
+        IBookingService bookingService) // shouldn't be passed here
     {
         var activeCart = await GetCartByCustomerIdAsync(userId);
         if (activeCart is null)
