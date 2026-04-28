@@ -21,6 +21,10 @@ public interface IRepository<T> where T : class
         Func<IQueryable<T>, IOrderedQueryable<T>>? orderBy = null,
         string includeProperties = "");
 
+    Task<List<T>> GetFilteredPaginatedAsync(int count, int lastId, 
+        Func<IQueryable<T>, IOrderedQueryable<T>>? orderBy = null,
+        string includeProperties = "",
+        params IEnumerable<Expression<Func<T, bool>>> filters);
     Task<T?> GetByIdAsync(int id);
     Task<Result> SaveAsync();
 }

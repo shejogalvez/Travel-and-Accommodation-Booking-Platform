@@ -48,6 +48,21 @@ public class Repository<T>(
         return nextPage;
     }
 
+    public async Task<List<T>> GetFilteredPaginatedAsync(int count, int lastId, 
+        Func<IQueryable<T>, IOrderedQueryable<T>>? orderBy = null,
+        string includeProperties = "",
+        params IEnumerable<Expression<Func<T, bool>>> filters)
+    {
+        var nextPage = await _dbSet
+            .FilterByMany(filters)
+            .ApplyOrder(orderBy)
+            .IncludeProperties(includeProperties)
+            .GetPaginated(count, lastId)
+            .ToListAsync();
+            
+        return nextPage;
+    }
+
     public async Task<T?> GetByIdAsync(int id)
     {
         return await _dbSet.FindAsync(id);
