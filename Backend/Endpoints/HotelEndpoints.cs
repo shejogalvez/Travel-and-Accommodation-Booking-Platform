@@ -42,7 +42,7 @@ public class HotelEndpoints(HotelRepository repository) : ControllerBase
     }
 
     [HttpGet]
-    [Route("/featured")]
+    [Route("featured")]
     public async Task<Ok<IEnumerable<HotelResultDiscountDto>>> FeaturedHotels(
         [FromServices] IRandomGenerator random)
     {

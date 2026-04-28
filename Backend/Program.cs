@@ -76,6 +76,7 @@ await app.SeedInitialUsers();
 if (app.Environment.IsDevelopment())
 {
     app.UseOpenApi();
+    app.UseSwaggerUi();
     await app.UseDbSeeding();
 }
 
