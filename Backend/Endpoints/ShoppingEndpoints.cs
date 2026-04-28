@@ -101,6 +101,29 @@ public class ShoppingCartController(ShoppingCartService cartService) : Controlle
         return TypedResults.Ok();
     }
 
+    [HttpPost]
+    [Route("submit")]
+    public async Task<IResult> SubmitShoppingCart(
+        [FromServices] BookingService bookingService)
+    {
+        var userId = User.GetLoggedInUserId();
+        var result = await cartService.CompleteBuying(userId, bookingService);
+        
+        if (result.IsFailure)
+        {
+            var detail = new ErrorDetail(result.Error.Description);
+            return result.Error switch
+            {
+                NotFoundError => TypedResults.NotFound(detail),
+                ValidationError => TypedResults.Problem(detail.Error),
+                ConflictError => TypedResults.Conflict(detail),
+                UnauthorizedError => TypedResults.Unauthorized(),
+                _ => TypedResults.InternalServerError(detail)
+            };
+        }
+        return TypedResults.Ok(result.Value);
+    }
+
     private static IResult
         ProcessResult(Result<ShoppingCart> result)
     {

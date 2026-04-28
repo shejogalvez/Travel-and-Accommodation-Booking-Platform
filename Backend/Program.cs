@@ -9,7 +9,9 @@ using Microsoft.IdentityModel.Tokens;
 using Backend.Endpoints;
 using Microsoft.AspNetCore.Identity;
 using Backend.ECommerce;
+using System.Text.Json.Serialization;
 using Backend.Utils.Extensions;
+using Backend.Db;
 using Backend.Utils;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -54,6 +56,15 @@ builder.Services.Configure<InitialUserOptions>(builder.Configuration.GetSection(
 
 builder.Services.AddControllers();
 builder.Services.AddScoped<ShoppingCartService>();
+builder.Services.AddScoped<BookingService>();
+builder.Services.ConfigureHttpJsonOptions(opt =>
+    opt.SerializerOptions.ReferenceHandler = ReferenceHandler.IgnoreCycles);
+
+builder.Services.AddScoped<Func<TravelAndBookingDbContext>>(
+    (provider) => () => provider.GetService<TravelAndBookingDbContext>()!);
+builder.Services.AddScoped<DbFactory>();
+builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
+
 var app = builder.Build();
 
 // initialize DB

@@ -96,4 +96,29 @@ public class ShoppingCartService(IRepository<ShoppingCart> repository)
         return cart;
     }
 
+    public async Task<Result<Booking>> CompleteBuying(
+        int userId,
+        BookingService bookingService) // shouldn't be passed here
+    {
+        var activeCart = await GetCartByCustomerIdAsync(userId);
+        if (activeCart is null)
+        {
+            return Error.NotFound("Cart not found");
+        }
+        if (activeCart.UserId != userId)
+        {
+            return Error.Unauthorized("");
+        }
+        // TODO: Complete payment
+        // this is a placeholder
+        var result = await bookingService.CreateBooking(activeCart);
+        if (result.IsFailure)
+        {
+            return result;
+        }
+        activeCart.IsCheckedOut = true;
+        _repository.Update(activeCart);
+        return (await _repository.SaveAsync()).ToResult(result.Value);
+        
+    }
 }
