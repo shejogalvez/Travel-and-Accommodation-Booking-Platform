@@ -243,13 +243,14 @@ public sealed class SearchEndpointTest : BaseRepositoryTest<Hotel>
         foreach (var room in _context.Rooms)
         {
             var booking = new Booking { 
-                User = user,
+                UserId = user.Id,
                 CheckIn = DateTime.UtcNow.AddDays(-1),
                 CheckOut = DateTime.UtcNow.AddDays(2),
                 ConfirmationNumber=Guid.NewGuid().ToString(),
             };
             _context.Bookings.Add(booking);
-            _context.BookingItems.Add(new BookingItem { Booking = booking, Room = room });
+            await _context.SaveChangesAsync();
+            _context.BookingItems.Add(new BookingItem { Booking = booking, RoomId = room.Id });
             await _context.SaveChangesAsync();
         }
         HotelSearchRequest request = new () { CheckInDate = DateTime.UtcNow, CheckOutDate = DateTime.Now.AddDays(1) };

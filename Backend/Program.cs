@@ -8,6 +8,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Backend.Endpoints;
 using Microsoft.AspNetCore.Identity;
+using Backend.ECommerce;
 using Backend.Utils.Extensions;
 using Backend.Utils;
 
@@ -43,7 +44,6 @@ builder.Services.AddScoped<HotelRepository>();
 builder.Services.AddScoped(typeof(IRepository<>), typeof(Repository<>));
 builder.Services.AddScoped<IRandomGenerator, RandomGenerator>();
 
-builder.Services.AddValidation();
 builder.Services.AddValidatorsFromAssembly(typeof(Program).Assembly, includeInternalTypes: true);
 
 builder.Services.AddAuthorizationBuilder()
@@ -53,6 +53,7 @@ builder.Services.AddTransient<SeedInitialUserService>();
 builder.Services.Configure<InitialUserOptions>(builder.Configuration.GetSection("RootAdminData"));
 
 builder.Services.AddControllers();
+builder.Services.AddScoped<ShoppingCartService>();
 var app = builder.Build();
 
 // initialize DB
