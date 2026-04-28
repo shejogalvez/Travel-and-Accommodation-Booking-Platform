@@ -37,6 +37,7 @@ string ConnectionString = builder.Configuration.GetConnectionString("TravelAndBo
 builder.Services.AddDbContext<TravelAndBookingDbContext>(options =>
 {
     options.UseSqlServer(ConnectionString);
+    options.UseQueryTrackingBehavior(QueryTrackingBehavior.NoTracking);
 });
 
 builder.Services.AddScoped<IPasswordHasher<User>, PasswordHasher<User>>();

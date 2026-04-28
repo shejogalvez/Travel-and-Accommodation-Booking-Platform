@@ -28,25 +28,35 @@ public class HotelRepository(
         return await hotelsWithDiscounts;
     }
 
-    public async Task<List<Hotel>> GetLastVisitedHotelsByUserAsync(int userId, int maxCount = int.MaxValue)
+    public async Task<List<HotelWithPriceRange>> GetLastVisitedHotelsByUserAsync(int userId, int maxCount = int.MaxValue)
     {
-        var hotelsVisitedByUser = _context.Bookings.Where(x => x.UserId == userId)
+        var hotelsVisitedByUser = await _context.Bookings.Where(x => x.UserId == userId)
             .OrderByDescending(x => x.CheckIn)
             .SelectMany(x => x.BookingItems)
             .Select(x => x.Room.Hotel).Distinct()
+            .Select(hotel => new HotelWithPriceRange()
+            {
+                Id = hotel.Id,
+                Name = hotel.Name,
+                ThumbnailUrl = hotel.ThumbnailImage,
+                Location = hotel.City.Name,
+                RoomsFromPrice = hotel.Rooms.Min(r => r.DiscountedPrice),
+                RoomsToPrice = hotel.Rooms.Max(r => r.DiscountedPrice),
+                StarRating = hotel.StarRating,
+            })
             .Take(maxCount)
             .ToListAsync();
 
-        return await hotelsVisitedByUser;
+        return hotelsVisitedByUser;
     }
 
     public async Task<List<Hotel>> GetMostVisitedHotelsAsync(int maxCount = int.MaxValue)
     {
-        var hotelsVisitedByUser = _context.BookingItems
-            .GroupBy(bi => bi.Room.Hotel)
-            .OrderBy(x => x.Count())
+        var hotelsVisitedByUser = _context.Hotels
+            .Include(x => x.City)
+            .Where(x => x.Rooms.Any(r => r.BookingItems.Count != 0))
+            .OrderBy(x => x.Rooms.Sum(r => r.BookingItems.Count))
             .Take(maxCount)
-            .Select(x => x.Key)
             .ToListAsync();
 
         return await hotelsVisitedByUser;

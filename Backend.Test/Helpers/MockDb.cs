@@ -17,6 +17,8 @@ public class MockDb : IDbContextFactory<TravelAndBookingDbContext>, IDisposable
         connection.Open();
         options = new DbContextOptionsBuilder<TravelAndBookingDbContext>()
             .UseSqlite(connection)
+            .UseQueryTrackingBehavior(QueryTrackingBehavior.NoTracking)
+            .EnableSensitiveDataLogging()
             .Options;
         var context = new TravelAndBookingDbContext(options);
         context.Database.EnsureCreated();

@@ -1,4 +1,5 @@
 using Backend.Db.Models;
+using Backend.Db.Projections;
 using Backend.Db.Repository;
 using Backend.Dto;
 using Backend.Utils;
@@ -31,22 +32,13 @@ public class HotelEndpoints(HotelRepository repository) : ControllerBase
 
     [HttpGet]
     [Route("recent/{userId}")]
-    public async Task<Ok<IEnumerable<HotelResultPriceRangeDto>>> RecentlyVisitedHotels(
+    public async Task<Ok<IEnumerable<HotelWithPriceRange>>> RecentlyVisitedHotels(
         [FromServices] IRandomGenerator random,
         int userId)
     {
         var dbResult = await repository.GetLastVisitedHotelsByUserAsync(userId, maxCount: random.NextInt(minValue: 3, maxValue: 5));
-        var result = dbResult.Select(hotel => new HotelResultPriceRangeDto()
-        {
-            Id = hotel.Id,
-            Name = hotel.Name,
-            ThumbnailUrl = hotel.ThumbnailImage,
-            Location = hotel.City.Name,
-            RoomsFromPrice = hotel.Rooms.Min(r => r.DiscountedPrice),
-            RoomsToPrice = hotel.Rooms.Max(r => r.DiscountedPrice),
-            StarRating = hotel.StarRating,
-        });
-        return TypedResults.Ok(result);
+        var result = dbResult;
+        return TypedResults.Ok(result.AsEnumerable());
     }
 
     [HttpGet]
@@ -100,7 +92,7 @@ public class HotelEndpoints(HotelRepository repository) : ControllerBase
             // Check that hotel has all amenities
             && amenities.All(amenityName => x.Amenities.Select(a => a.Name).Contains(amenityName))
             
-            , includeProperties: nameof(City)
+            , includeProperties: nameof(Hotel.City)
         );
         var result = dbResult.Select(hotel => new HotelResultDto()
         {
@@ -118,9 +110,9 @@ public class HotelEndpoints(HotelRepository repository) : ControllerBase
     [Route("{hotelId:int}")]
     public async Task<Results<Ok<Hotel>, NotFound<ErrorDetail>>> GetHotelDetails(
         int hotelId,
-        [FromQuery] bool includeAmenities = false,
-        [FromQuery] bool includeImages = false,
-        [FromQuery] bool includeReviews = false)
+        [FromQuery] bool includeAmenities = true,
+        [FromQuery] bool includeImages = true,
+        [FromQuery] bool includeReviews = true)
     {
         var result = await repository.GetByIdAsync(hotelId, includeAmenities, includeImages, includeReviews);
         if (result is null)

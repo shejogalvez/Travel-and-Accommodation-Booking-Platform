@@ -22,13 +22,6 @@ public record class HotelResultDiscountDto : HotelResultDto
     public decimal DiscountedPrice { get; init; }
 }
 
-public record class HotelResultPriceRangeDto : HotelResultDto
-{
-    public decimal RoomsFromPrice { get; init; }
-
-    public decimal RoomsToPrice { get; init; }
-}
-
 public record class HotelDetailsDto : HotelResultDto
 {
     public double Latitude { get; init; }
